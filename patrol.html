@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Patrol Command Center</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'mono': ['JetBrains Mono', 'monospace'],
+            'sans': ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    
+    .glow-border {
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15), inset 0 0 20px rgba(56, 189, 248, 0.05);
+    }
+    
+    .pulse-dot {
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    
+    @keyframes sweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .radar-sweep {
+      animation: sweep 4s linear infinite;
+    }
+    
+    @keyframes data-flow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    
+    .data-stream {
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent);
+      background-size: 200% 100%;
+      animation: data-flow 2s linear infinite;
+    }
+    
+    .leaflet-container {
+      background: #0a0f1a;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .leaflet-popup-content-wrapper {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+    }
+    
+    .leaflet-popup-content {
+      color: white;
+      margin: 12px 16px;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .leaflet-popup-tip {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    
+    .leaflet-control-zoom a {
+      background: rgba(15, 23, 42, 0.9) !important;
+      color: #38bdf8 !important;
+      border: 1px solid rgba(56, 189, 248, 0.3) !important;
+    }
+    
+    .leaflet-control-zoom a:hover {
+      background: rgba(56, 189, 248, 0.2) !important;
+    }
+    
+    .status-active { color: #4ade80; }
+    .status-responding { color: #fbbf24; }
+    .status-offline { color: #ef4444; }
+    
+    .vehicle-marker {
+      background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+      border-radius: 50%;
+      animation: pulse-ring 2s ease-in-out infinite;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.3);
+      border-radius: 3px;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    }
+    
+    .btn-danger:hover {
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+    }
+    
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    
+    input[type="range"]::-webkit-slider-track {
+      height: 6px;
+      background: rgba(56, 189, 248, 0.2);
+      border-radius: 3px;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-radius: 50%;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-slate-950 font-sans text-white overflow-auto"><!-- Animated Background Grid -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden">
+   <div class="absolute inset-0 opacity-10">
+    <svg width="100%" height="100%"><defs>
+      <pattern id="grid" width="50" height="50" patternunits="userSpaceOnUse">
+       <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#38bdf8" stroke-width="0.5" />
+      </pattern>
+     </defs> <rect width="100%" height="100%" fill="url(#grid)" />
+    </svg>
+   </div>
+   <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl"></div>
+   <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+  </div>
+  <div class="relative z-10 min-h-full p-4 md:p-6"><!-- Header -->
+   <header class="glass-panel glow-border rounded-2xl p-4 md:p-6 mb-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+     <div class="flex items-center gap-4"><!-- Radar Animation -->
+      <div class="relative w-16 h-16 flex-shrink-0">
+       <div class="absolute inset-0 rounded-full border-2 border-sky-400/30"></div>
+       <div class="absolute inset-2 rounded-full border border-sky-400/20"></div>
+       <div class="absolute inset-4 rounded-full border border-sky-400/10"></div>
+       <div class="absolute inset-0 rounded-full overflow-hidden">
+        <div class="radar-sweep absolute inset-0 origin-center">
+         <div class="absolute top-1/2 left-1/2 w-1/2 h-0.5 bg-gradient-to-r from-sky-400 to-transparent origin-left"></div>
+        </div>
+       </div>
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="w-2 h-2 bg-sky-400 rounded-full pulse-dot"></div>
+       </div>
+      </div>
+      <div>
+       <h1 id="mainTitle" class="text-2xl md:text-3xl font-bold font-mono bg-gradient-to-r from-sky-400 to-blue-500 bg-clip-text text-transparent">PATROL COMMAND CENTER</h1>
+       <p class="text-sky-400/70 text-sm font-mono flex items-center gap-2 mt-1"><span class="w-2 h-2 bg-emerald-400 rounded-full pulse-dot"></span> SYSTEM ONLINE • <span id="locationDisplay">KRIEL DISTRICT</span></p>
+      </div>
+     </div>
+     <div class="flex items-center gap-3">
+      <div class="text-right">
+       <div id="currentTime" class="text-2xl font-mono text-sky-400">
+        --:--:--
+       </div>
+       <div id="currentDate" class="text-xs text-slate-400 font-mono">
+        ---- -- --
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Stats Bar -->
+   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+    <div class="stat-card rounded-xl p-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <p class="text-slate-400 text-xs uppercase tracking-wider">Active Units</p>
+       <p id="activeUnits" class="text-3xl font-bold text-emerald-400 font-mono">0</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-400/10 flex items-center justify-center"><i data-lucide="radio" class="w-6 h-6 text-emerald-400"></i>
+      </div>
+     </div>
+    </div>
+    <div class="stat-card rounded-xl p-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <p class="text-slate-400 text-xs uppercase tracking-wider">Responding</p>
+       <p id="respondingUnits" class="text-3xl font-bold text-amber-400 font-mono">0</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center"><i data-lucide="siren" class="w-6 h-6 text-amber-400"></i>
+      </div>
+     </div>
+    </div>
+    <div class="stat-card rounded-xl p-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <p class="text-slate-400 text-xs uppercase tracking-wider">Coverage</p>
+       <p id="coverageArea" class="text-3xl font-bold text-sky-400 font-mono">0%</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-sky-400/10 flex items-center justify-center"><i data-lucide="map-pin" class="w-6 h-6 text-sky-400"></i>
+      </div>
+     </div>
+    </div>
+    <div class="stat-card rounded-xl p-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <p class="text-slate-400 text-xs uppercase tracking-wider">Alerts</p>
+       <p id="alertCount" class="text-3xl font-bold text-red-400 font-mono">0</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-red-400/10 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-6 h-6 text-red-400"></i>
+      </div>
+     </div>
+    </div>
+   </div><!-- Main Content -->
+   <div class="grid grid-cols-1 lg:grid-cols-4 gap-6"><!-- Control Panel -->
+    <div class="lg:col-span-1 space-y-4"><!-- Patrol Controls -->
+     <div class="glass-panel glow-border rounded-2xl p-5">
+      <h2 class="text-lg font-semibold text-sky-400 mb-4 flex items-center gap-2"><i data-lucide="settings-2" class="w-5 h-5"></i> Patrol Controls</h2>
+      <div class="space-y-4">
+       <div><label class="text-sm text-slate-400 flex items-center justify-between mb-2"> <span>Number of Units</span> <span id="vehicleCount" class="text-sky-400 font-mono">5</span> </label> <input type="range" id="numVehicles" min="1" max="15" value="5" class="w-full">
+       </div>
+       <div><label class="text-sm text-slate-400 flex items-center justify-between mb-2"> <span>Update Interval</span> <span id="intervalDisplay" class="text-sky-400 font-mono">2s</span> </label> <input type="range" id="updateInterval" min="1" max="10" value="2" class="w-full">
+       </div>
+       <div><label class="text-sm text-slate-400 flex items-center justify-between mb-2"> <span>Movement Speed</span> <span id="speedDisplay" class="text-sky-400 font-mono">Normal</span> </label> <input type="range" id="movementSpeed" min="1" max="5" value="3" class="w-full">
+       </div>
+       <div class="pt-2 space-y-2"><button id="startBtn" class="btn-primary w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2"> <i data-lucide="play" class="w-5 h-5"></i> Deploy Patrol </button> <button id="stopBtn" class="btn-danger w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 hidden"> <i data-lucide="square" class="w-5 h-5"></i> Stop Patrol </button>
+       </div>
+      </div>
+     </div><!-- Quick Actions -->
+     <div class="glass-panel glow-border rounded-2xl p-5">
+      <h2 class="text-lg font-semibold text-sky-400 mb-4 flex items-center gap-2"><i data-lucide="zap" class="w-5 h-5"></i> Quick Actions</h2>
+      <div class="grid grid-cols-2 gap-2"><button id="centerMapBtn" class="bg-slate-800/50 hover:bg-sky-400/20 border border-slate-700 hover:border-sky-400/50 rounded-lg p-3 text-xs transition-all flex flex-col items-center gap-2"> <i data-lucide="crosshair" class="w-5 h-5 text-sky-400"></i> Center Map </button> <button id="toggleTrailsBtn" class="bg-slate-800/50 hover:bg-sky-400/20 border border-slate-700 hover:border-sky-400/50 rounded-lg p-3 text-xs transition-all flex flex-col items-center gap-2"> <i data-lucide="git-branch" class="w-5 h-5 text-sky-400"></i> Trails </button> <button id="simulateAlertBtn" class="bg-slate-800/50 hover:bg-amber-400/20 border border-slate-700 hover:border-amber-400/50 rounded-lg p-3 text-xs transition-all flex flex-col items-center gap-2"> <i data-lucide="alert-circle" class="w-5 h-5 text-amber-400"></i> Alert </button> <button id="fullscreenBtn" class="bg-slate-800/50 hover:bg-sky-400/20 border border-slate-700 hover:border-sky-400/50 rounded-lg p-3 text-xs transition-all flex flex-col items-center gap-2"> <i data-lucide="maximize-2" class="w-5 h-5 text-sky-400"></i> Fullscreen </button>
+      </div>
+     </div>
+    </div><!-- Map Container -->
+    <div class="lg:col-span-2">
+     <div class="glass-panel glow-border rounded-2xl p-2 h-full">
+      <div class="relative h-full min-h-[500px]">
+       <div id="map" class="w-full h-full rounded-xl" style="min-height: 500px;"></div><!-- Map Overlay Status -->
+       <div id="mapStatus" class="absolute top-4 left-4 glass-panel rounded-lg px-4 py-2 text-sm font-mono flex items-center gap-2"><span class="w-2 h-2 bg-slate-400 rounded-full" id="statusDot"></span> <span id="statusText">Ready to Deploy</span>
+       </div><!-- Coordinates Display -->
+       <div id="coordsDisplay" class="absolute bottom-4 left-4 glass-panel rounded-lg px-3 py-1.5 text-xs font-mono text-slate-400">
+        LAT: -26.3000 | LNG: 29.2000
+       </div>
+      </div>
+     </div>
+    </div><!-- Vehicle List -->
+    <div class="lg:col-span-1">
+     <div class="glass-panel glow-border rounded-2xl p-5 h-full max-h-[650px] flex flex-col">
+      <h2 class="text-lg font-semibold text-sky-400 mb-4 flex items-center justify-between"><span class="flex items-center gap-2"> <i data-lucide="car" class="w-5 h-5"></i> Fleet Status </span> <span id="fleetCount" class="text-sm font-mono text-slate-400">0 units</span></h2>
+      <div id="vehicleList" class="flex-1 overflow-y-auto space-y-3 scrollbar-thin pr-2">
+       <div class="text-center text-slate-500 py-8"><i data-lucide="car" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
+        <p class="text-sm">No vehicles deployed</p>
+        <p class="text-xs text-slate-600 mt-1">Click "Deploy Patrol" to start</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Activity Log -->
+   <div class="glass-panel glow-border rounded-2xl p-5 mt-6">
+    <h2 class="text-lg font-semibold text-sky-400 mb-4 flex items-center justify-between"><span class="flex items-center gap-2"> <i data-lucide="activity" class="w-5 h-5"></i> Activity Log </span> <button id="clearLogBtn" class="text-xs text-slate-500 hover:text-sky-400 transition-colors">Clear Log</button></h2>
+    <div id="activityLog" class="max-h-40 overflow-y-auto space-y-2 scrollbar-thin pr-2 font-mono text-sm">
+     <div class="text-slate-500 text-center py-4">
+      System initialized. Awaiting patrol deployment...
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: 'PATROL COMMAND CENTER',
+      location_name: 'KRIEL DISTRICT',
+      background_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#f1f5f9',
+      primary_color: '#38bdf8',
+      accent_color: '#0ea5e9',
+      font_family: 'Inter',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+
+    // Map and vehicle state
+    let map;
+    let vehicles = [];
+    let intervalId = null;
+    let showTrails = false;
+    let trails = [];
+    let alertCount = 0;
+    const centerLat = -26.3;
+    const centerLng = 29.2;
+
+    // Vehicle statuses with icons
+    const statuses = [
+      { name: 'Patrolling', color: '#4ade80', icon: 'shield-check' },
+      { name: 'Responding', color: '#fbbf24', icon: 'siren' },
+      { name: 'Stationary', color: '#94a3b8', icon: 'pause-circle' }
+    ];
+
+    // Initialize map
+    function initMap() {
+      map = L.map('map', {
+        center: [centerLat, centerLng],
+        zoom: 13,
+        zoomControl: true
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Custom control for coverage circle
+      const coverageCircle = L.circle([centerLat, centerLng], {
+        color: '#38bdf8',
+        fillColor: '#38bdf8',
+        fillOpacity: 0.05,
+        weight: 1,
+        dashArray: '5, 10',
+        radius: 3000
+      }).addTo(map);
+
+      // Mouse move for coordinates
+      map.on('mousemove', (e) => {
+        document.getElementById('coordsDisplay').textContent = 
+          `LAT: ${e.latlng.lat.toFixed(4)} | LNG: ${e.latlng.lng.toFixed(4)}`;
+      });
+    }
+
+    // Create custom vehicle icon
+    function createVehicleIcon(status) {
+      const color = status.color;
+      return L.divIcon({
+        className: 'custom-vehicle-marker',
+        html: `
+          <div style="position: relative; width: 40px; height: 40px;">
+            <div style="position: absolute; inset: 0; background: radial-gradient(circle, ${color}40 0%, transparent 70%); border-radius: 50%; animation: pulse-ring 2s ease-in-out infinite;"></div>
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 24px; height: 24px; background: linear-gradient(135deg, ${color}, ${color}cc); border-radius: 50%; border: 2px solid ${color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px ${color}80;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                <circle cx="7" cy="17" r="2"/>
+                <path d="M9 17h6"/>
+                <circle cx="17" cy="17" r="2"/>
+              </svg>
+            </div>
+          </div>
+        `,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
+      });
+    }
+
+    // Generate random offset
+    function randomOffset(lat, lng, speed = 3) {
+      const factor = speed * 0.0003;
+      return [
+        lat + (Math.random() - 0.5) * factor,
+        lng + (Math.random() - 0.5) * factor
+      ];
+    }
+
+    // Generate popup content
+    function createPopupContent(vehicle) {
+      return `
+        <div style="min-width: 200px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.2);">
+            <div style="width: 10px; height: 10px; background: ${vehicle.status.color}; border-radius: 50%; box-shadow: 0 0 10px ${vehicle.status.color};"></div>
+            <span style="font-weight: 600; color: ${vehicle.status.color};">${vehicle.status.name}</span>
+          </div>
+          <div style="display: grid; gap: 8px; font-size: 13px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #94a3b8;">Unit ID</span>
+              <span style="color: #38bdf8; font-weight: 600; font-family: 'JetBrains Mono', monospace;">${vehicle.carNum}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #94a3b8;">Officer ID</span>
+              <span style="color: #f1f5f9; font-family: 'JetBrains Mono', monospace;">${vehicle.accessID}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #94a3b8;">Speed</span>
+              <span style="color: #f1f5f9; font-family: 'JetBrains Mono', monospace;">${vehicle.speed} km/h</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #94a3b8;">Heading</span>
+              <span style="color: #f1f5f9; font-family: 'JetBrains Mono', monospace;">${vehicle.heading}°</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #94a3b8;">Location</span>
+              <span style="color: #f1f5f9; font-family: 'JetBrains Mono', monospace;">${vehicle.lat.toFixed(4)}, ${vehicle.lng.toFixed(4)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Create vehicle card
+    function createVehicleCard(vehicle, index) {
+      return `
+        <div class="bg-slate-800/50 rounded-xl p-3 border border-slate-700/50 hover:border-sky-400/30 transition-all cursor-pointer vehicle-card" data-index="${index}">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono font-semibold text-sky-400">${vehicle.carNum}</span>
+            <span class="flex items-center gap-1.5 text-xs px-2 py-1 rounded-full" style="background: ${vehicle.status.color}20; color: ${vehicle.status.color};">
+              <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: ${vehicle.status.color};"></span>
+              ${vehicle.status.name}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-500">Officer</span>
+              <p class="font-mono text-slate-300">${vehicle.accessID}</p>
+            </div>
+            <div>
+              <span class="text-slate-500">Speed</span>
+              <p class="font-mono text-slate-300">${vehicle.speed} km/h</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Add log entry
+    function addLog(message, type = 'info') {
+      const log = document.getElementById('activityLog');
+      const colors = {
+        info: '#38bdf8',
+        success: '#4ade80',
+        warning: '#fbbf24',
+        error: '#ef4444'
+      };
+      const icons = {
+        info: 'info',
+        success: 'check-circle',
+        warning: 'alert-triangle',
+        error: 'x-circle'
+      };
+      
+      const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+      const entry = document.createElement('div');
+      entry.className = 'flex items-start gap-3 py-2 border-b border-slate-800/50';
+      entry.innerHTML = `
+        <span class="text-slate-600 flex-shrink-0">${time}</span>
+        <i data-lucide="${icons[type]}" class="w-4 h-4 flex-shrink-0" style="color: ${colors[type]};"></i>
+        <span class="text-slate-300">${message}</span>
+      `;
+      
+      if (log.children.length === 1 && log.children[0].classList.contains('text-slate-500')) {
+        log.innerHTML = '';
+      }
+      
+      log.insertBefore(entry, log.firstChild);
+      lucide.createIcons();
+    }
+
+    // Generate patrols
+    function generatePatrols(count) {
+      // Clear existing
+      vehicles.forEach(v => map.removeLayer(v.marker));
+      trails.forEach(t => map.removeLayer(t));
+      vehicles = [];
+      trails = [];
+
+      for (let i = 0; i < count; i++) {
+        const [lat, lng] = randomOffset(centerLat, centerLng, 10);
+        const carNum = `KX-${String(Math.floor(Math.random() * 9000 + 1000)).padStart(4, '0')}`;
+        const accessID = `OFF-${Math.floor(Math.random() * 900 + 100)}`;
+        const status = statuses[Math.floor(Math.random() * statuses.length)];
+        const speed = Math.floor(Math.random() * 60 + 20);
+        const heading = Math.floor(Math.random() * 360);
+
+        const marker = L.marker([lat, lng], { 
+          icon: createVehicleIcon(status),
+          title: carNum
+        }).addTo(map);
+
+        const vehicle = { 
+          marker, lat, lng, carNum, accessID, status, speed, heading,
+          trail: []
+        };
+
+        marker.bindPopup(createPopupContent(vehicle), {
+          className: 'custom-popup',
+          closeButton: false
+        });
+
+        vehicles.push(vehicle);
+
+        // Create trail polyline
+        const trail = L.polyline([], {
+          color: status.color,
+          weight: 2,
+          opacity: 0.5,
+          dashArray: '5, 10'
+        });
+        if (showTrails) trail.addTo(map);
+        trails.push(trail);
+      }
+
+      updateVehicleList();
+      updateStats();
+      addLog(`${count} patrol units deployed successfully`, 'success');
+    }
+
+    // Move vehicles
+    function moveVehicles() {
+      const speed = parseInt(document.getElementById('movementSpeed').value);
+      
+      vehicles.forEach((v, i) => {
+        const [newLat, newLng] = randomOffset(v.lat, v.lng, speed);
+        
+        // Store previous position for trail
+        if (v.trail.length > 50) v.trail.shift();
+        v.trail.push([v.lat, v.lng]);
+        
+        v.lat = newLat;
+        v.lng = newLng;
+        v.speed = Math.floor(Math.random() * 60 + 20);
+        v.heading = Math.floor(Math.random() * 360);
+        
+        // Occasionally change status
+        if (Math.random() < 0.05) {
+          v.status = statuses[Math.floor(Math.random() * statuses.length)];
+          v.marker.setIcon(createVehicleIcon(v.status));
+          trails[i].setStyle({ color: v.status.color });
+        }
+        
+        v.marker.setLatLng([newLat, newLng]);
+        v.marker.setPopupContent(createPopupContent(v));
+        
+        // Update trail
+        if (showTrails) {
+          trails[i].setLatLngs(v.trail);
+        }
+      });
+
+      updateVehicleList();
+      updateStats();
+    }
+
+    // Update vehicle list
+    function updateVehicleList() {
+      const list = document.getElementById('vehicleList');
+      if (vehicles.length === 0) {
+        list.innerHTML = `
+          <div class="text-center text-slate-500 py-8">
+            <i data-lucide="car" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
+            <p class="text-sm">No vehicles deployed</p>
+            <p class="text-xs text-slate-600 mt-1">Click "Deploy Patrol" to start</p>
+          </div>
+        `;
+      } else {
+        list.innerHTML = vehicles.map((v, i) => createVehicleCard(v, i)).join('');
+        
+        // Add click handlers
+        list.querySelectorAll('.vehicle-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const idx = parseInt(card.dataset.index);
+            const v = vehicles[idx];
+            map.setView([v.lat, v.lng], 15);
+            v.marker.openPopup();
+          });
+        });
+      }
+      
+      document.getElementById('fleetCount').textContent = `${vehicles.length} units`;
+      lucide.createIcons();
+    }
+
+    // Update stats
+    function updateStats() {
+      const active = vehicles.filter(v => v.status.name === 'Patrolling').length;
+      const responding = vehicles.filter(v => v.status.name === 'Responding').length;
+      
+      document.getElementById('activeUnits').textContent = active;
+      document.getElementById('respondingUnits').textContent = responding;
+      document.getElementById('coverageArea').textContent = vehicles.length > 0 
+        ? `${Math.min(100, Math.floor(vehicles.length * 15))}%` 
+        : '0%';
+      document.getElementById('alertCount').textContent = alertCount;
+    }
+
+    // Update time
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+      document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+    }
+
+    // Apply config to UI
+    function applyConfig() {
+      document.getElementById('mainTitle').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('locationDisplay').textContent = config.location_name || defaultConfig.location_name;
+      
+      const customFont = config.font_family || defaultConfig.font_family;
+      document.body.style.fontFamily = `${customFont}, Inter, sans-serif`;
+    }
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.surface_color || defaultConfig.surface_color,
+              set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (v) => { cfg.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => cfg.font_size || defaultConfig.font_size,
+            set: (v) => { cfg.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['app_title', cfg.app_title || defaultConfig.app_title],
+          ['location_name', cfg.location_name || defaultConfig.location_name]
+        ])
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('numVehicles').addEventListener('input', (e) => {
+      document.getElementById('vehicleCount').textContent = e.target.value;
+    });
+
+    document.getElementById('updateInterval').addEventListener('input', (e) => {
+      document.getElementById('intervalDisplay').textContent = `${e.target.value}s`;
+    });
+
+    document.getElementById('movementSpeed').addEventListener('input', (e) => {
+      const speeds = ['Very Slow', 'Slow', 'Normal', 'Fast', 'Very Fast'];
+      document.getElementById('speedDisplay').textContent = speeds[e.target.value - 1];
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const count = parseInt(document.getElementById('numVehicles').value);
+      const interval = parseInt(document.getElementById('updateInterval').value) * 1000;
+      
+      if (intervalId) clearInterval(intervalId);
+      
+      generatePatrols(count);
+      intervalId = setInterval(moveVehicles, interval);
+      
+      document.getElementById('startBtn').classList.add('hidden');
+      document.getElementById('stopBtn').classList.remove('hidden');
+      document.getElementById('statusDot').className = 'w-2 h-2 bg-emerald-400 rounded-full pulse-dot';
+      document.getElementById('statusText').textContent = 'Patrol Active';
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      
+      vehicles.forEach(v => map.removeLayer(v.marker));
+      trails.forEach(t => map.removeLayer(t));
+      vehicles = [];
+      trails = [];
+      
+      updateVehicleList();
+      updateStats();
+      
+      document.getElementById('startBtn').classList.remove('hidden');
+      document.getElementById('stopBtn').classList.add('hidden');
+      document.getElementById('statusDot').className = 'w-2 h-2 bg-slate-400 rounded-full';
+      document.getElementById('statusText').textContent = 'Ready to Deploy';
+      
+      addLog('Patrol stopped and units recalled', 'warning');
+    });
+
+    document.getElementById('centerMapBtn').addEventListener('click', () => {
+      map.setView([centerLat, centerLng], 13);
+      addLog('Map centered on patrol zone', 'info');
+    });
+
+    document.getElementById('toggleTrailsBtn').addEventListener('click', () => {
+      showTrails = !showTrails;
+      trails.forEach((t, i) => {
+        if (showTrails) {
+          t.setLatLngs(vehicles[i]?.trail || []);
+          t.addTo(map);
+        } else {
+          map.removeLayer(t);
+        }
+      });
+      addLog(`Vehicle trails ${showTrails ? 'enabled' : 'disabled'}`, 'info');
+    });
+
+    document.getElementById('simulateAlertBtn').addEventListener('click', () => {
+      if (vehicles.length === 0) {
+        addLog('No vehicles deployed to respond to alert', 'warning');
+        return;
+      }
+      
+      alertCount++;
+      updateStats();
+      
+      // Select random vehicle to respond
+      const responder = vehicles[Math.floor(Math.random() * vehicles.length)];
+      responder.status = statuses[1]; // Responding
+      responder.marker.setIcon(createVehicleIcon(responder.status));
+      
+      addLog(`Emergency alert! ${responder.carNum} responding to incident`, 'error');
+      
+      // Zoom to responder
+      map.setView([responder.lat, responder.lng], 15);
+      responder.marker.openPopup();
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      const mapContainer = document.getElementById('map');
+      if (mapContainer.requestFullscreen) {
+        mapContainer.requestFullscreen();
+      }
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      document.getElementById('activityLog').innerHTML = '<div class="text-slate-500 text-center py-4">Log cleared</div>';
+    });
+
+    // Initialize
+    initMap();
+    updateTime();
+    setInterval(updateTime, 1000);
+    applyConfig();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d99f11955e44eb2',t:'MTc3MzA1Nzg2Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

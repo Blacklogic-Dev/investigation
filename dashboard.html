@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewEra Investigations - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'orbitron': ['Orbitron', 'monospace'],
+        'rajdhani': ['Rajdhani', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; }
+
+.main-bg {
+  background: #0a0f1e; /* Solid dark blue background */
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.glow-cyan {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 40px #00eaff;
+}
+
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 234, 255, 0.5), 0 0 40px rgba(0, 234, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 234, 255, 0.8), 0 0 60px rgba(0, 234, 255, 0.5); }
+}
+
+.cyber-card {
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-card:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 30px rgba(0, 234, 255, 0.4);
+  transform: translateY(-4px);
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+}
+
+.cyber-btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cyber-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-btn-secondary {
+  background: transparent;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+}
+
+.cyber-btn-secondary:hover {
+  background: rgba(0, 234, 255, 0.1);
+}
+
+.stat-box {
+  background: rgba(0, 50, 100, 0.6);
+  border-left: 3px solid #00eaff;
+  padding: 16px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.module-badge {
+  display: inline-block;
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-delay-1 { animation-delay: 0.1s; }
+.stagger-delay-2 { animation-delay: 0.2s; }
+.stagger-delay-3 { animation-delay: 0.3s; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full main-bg cyber-grid overflow-auto text-white"><!-- HEADER -->
+  <header class="border-b border-cyan-500/20 sticky top-0 z-40">
+   <div class="absolute inset-0 bg-gradient-to-r from-blue-900/50 via-cyan-900/30 to-blue-900/50"></div>
+   <div class="scanner-line"></div>
+   <div class="relative z-10 px-6 py-4 md:px-12 md:py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-4">
+      <div class="relative">
+       <div class="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center pulse-glow">
+        <svg class="w-7 h-7 md:w-8 md:h-8 text-white" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle> <path d="M12 7v5l3 1.5"></path>
+        </svg>
+       </div>
+       <div class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-400 rounded-full border-2 border-slate-900 animate-pulse"></div>
+      </div>
+      <div>
+       <h1 id="companyNameDisplay" class="font-orbitron text-base md:text-lg font-bold glow-cyan">NEWERA INVESTIGATIONS</h1>
+       <p class="font-rajdhani text-cyan-300/70 text-xs tracking-widest">COMMAND CENTER</p>
+      </div>
+     </div><button id="logoutBtn" class="cyber-btn-secondary px-4 py-2 text-sm flex items-center gap-2"> <i data-lucide="log-out" class="w-4 h-4"></i> <span class="hidden sm:inline">Logout</span> </button>
+    </div>
+   </div>
+  </header><!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-6 py-8 md:px-12 md:py-12"><!-- WELCOME SECTION -->
+   <div class="mb-12 fade-in-up">
+    <div class="cyber-card p-8 md:p-12">
+     <div class="flex items-center justify-between mb-6">
+      <div>
+       <h2 id="welcomeMessage" class="font-orbitron text-2xl md:text-4xl font-bold glow-cyan mb-2">Welcome to Advanced Investigation System</h2>
+       <p id="operatorDisplay" class="font-rajdhani text-cyan-300/80 text-lg">Operator: <span class="text-cyan-400 font-semibold">--</span></p>
+      </div>
+      <div class="text-right">
+       <p class="font-rajdhani text-cyan-300/80 text-sm mb-2">System Status</p>
+       <div class="flex items-center gap-2 justify-end">
+        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div><span class="font-rajdhani font-semibold text-green-400">ONLINE</span>
+       </div>
+      </div>
+     </div>
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+      <div class="stat-box">
+       <div class="text-2xl font-bold text-cyan-400">
+        12
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Active Cases
+       </div>
+      </div>
+      <div class="stat-box">
+       <div class="text-2xl font-bold text-cyan-400">
+        48
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Reports Filed
+       </div>
+      </div>
+      <div class="stat-box">
+       <div class="text-2xl font-bold text-cyan-400">
+        7
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Pending Review
+       </div>
+      </div>
+      <div class="stat-box">
+       <div class="text-2xl font-bold text-cyan-400">
+        156
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Suspects Tracked
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- MODULES SECTION -->
+   <div class="mb-8">
+    <h3 class="font-orbitron text-xl md:text-2xl font-bold glow-cyan mb-6">Investigation Modules</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- CASE REPORT -->
+     <div class="cyber-card p-8 fade-in-up stagger-delay-1 cursor-pointer group" id="caseReportingCard">
+      <div class="mb-4 relative">
+       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-cyan-500/50 transition-all"><i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+       </div>
+      </div>
+      <h4 class="font-orbitron text-lg font-bold text-white mb-2">Case Reporting</h4>
+      <p class="font-rajdhani text-cyan-300/80 text-sm mb-4">Create and manage digital investigation cases with auto-generated case numbers and PDFs.</p>
+      <div class="flex items-center justify-between"><span class="module-badge">Active</span> <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 group-hover:translate-x-2 transition-transform"></i>
+      </div>
+     </div><!-- FACE RECOGNITION -->
+     <div class="cyber-card p-8 fade-in-up stagger-delay-2 cursor-pointer group" id="faceRecognitionCard">
+      <div class="mb-4 relative">
+       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-600 to-pink-400 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-pink-500/50 transition-all"><i data-lucide="face" class="w-6 h-6 text-white"></i>
+       </div>
+      </div>
+      <h4 class="font-orbitron text-lg font-bold text-white mb-2">Face Recognition</h4>
+      <p class="font-rajdhani text-cyan-300/80 text-sm mb-4">Detect suspects in live camera feeds using advanced facial detection algorithms.</p>
+      <div class="flex items-center justify-between"><span class="module-badge">Active</span> <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 group-hover:translate-x-2 transition-transform"></i>
+      </div>
+     </div><!-- LICENSE PLATE -->
+     <div class="cyber-card p-8 fade-in-up stagger-delay-3 cursor-pointer group" id="licensePlateCard">
+      <div class="mb-4 relative">
+       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-600 to-emerald-400 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-emerald-500/50 transition-all"><i data-lucide="car" class="w-6 h-6 text-white"></i>
+       </div>
+      </div>
+      <h4 class="font-orbitron text-lg font-bold text-white mb-2">License Plate Recognition</h4>
+      <p class="font-rajdhani text-cyan-300/80 text-sm mb-4">Upload vehicle images and automatically detect and verify license plates.</p>
+      <div class="flex items-center justify-between"><span class="module-badge">Active</span> <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 group-hover:translate-x-2 transition-transform"></i>
+      </div>
+     </div><!-- CRIME HEATMAP -->
+     <div class="cyber-card p-8 fade-in-up stagger-delay-1 cursor-pointer group" id="crimeHeatmapCard">
+      <div class="mb-4 relative">
+       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-600 to-red-400 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-red-500/50 transition-all"><i data-lucide="map-pin" class="w-6 h-6 text-white"></i>
+       </div>
+      </div>
+      <h4 class="font-orbitron text-lg font-bold text-white mb-2">Crime Heatmap</h4>
+      <p class="font-rajdhani text-cyan-300/80 text-sm mb-4">Visualize reported crime locations and identify emerging hotspots in real-time.</p>
+      <div class="flex items-center justify-between"><span class="module-badge">Active</span> <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 group-hover:translate-x-2 transition-transform"></i>
+      </div>
+     </div><!-- AI INSIGHTS -->
+     <div class="cyber-card p-8 fade-in-up stagger-delay-2 cursor-pointer group" id="aiInsightsCard">
+      <div class="mb-4 relative">
+       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-yellow-600 to-amber-400 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-amber-500/50 transition-all"><i data-lucide="zap" class="w-6 h-6 text-white"></i>
+       </div>
+      </div>
+      <h4 class="font-orbitron text-lg font-bold text-white mb-2">AI Investigation Insights</h4>
+      <p class="font-rajdhani text-cyan-300/80 text-sm mb-4">Generate AI-powered investigative insights to accelerate case resolution.</p>
+      <div class="flex items-center justify-between"><span class="module-badge">Active</span> <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 group-hover:translate-x-2 transition-transform"></i>
+      </div>
+     </div><!-- PATROL TRACKING -->
+     <div class="cyber-card p-8 fade-in-up stagger-delay-3 cursor-pointer group" id="patrolTrackingCard">
+      <div class="mb-4 relative">
+       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-400 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-blue-500/50 transition-all"><i data-lucide="navigation" class="w-6 h-6 text-white"></i>
+       </div>
+      </div>
+      <h4 class="font-orbitron text-lg font-bold text-white mb-2">Patrol Tracking</h4>
+      <p class="font-rajdhani text-cyan-300/80 text-sm mb-4">Track security patrol vehicles in real-time on interactive geographic maps.</p>
+      <div class="flex items-center justify-between"><span class="module-badge">Active</span> <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 group-hover:translate-x-2 transition-transform"></i>
+      </div>
+     </div>
+    </div>
+   </div><!-- FOOTER -->
+   <footer class="border-t border-cyan-500/20 mt-12 pt-8 pb-4">
+    <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+     <p class="font-rajdhani text-slate-500 text-sm">© 2024 NewEra Investigations - All Rights Reserved</p>
+     <p class="font-rajdhani text-slate-600 text-xs mt-2 md:mt-0">Secure Case Management System v2.0</p>
+    </div>
+   </footer>
+  </main>
+  <script>
+// Default configuration
+const defaultConfig = {
+  company_name: 'NEWERA INVESTIGATIONS',
+  welcome_message: 'Welcome to Advanced Investigation System'
+};
+
+let config = { ...defaultConfig };
+
+// Initialize Element SDK
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (newConfig) => {
+      config = { ...defaultConfig, ...newConfig };
+      updateUI();
+    },
+    mapToCapabilities: (cfg) => ({
+      recolorables: [],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (cfg) => new Map([
+      ['company_name', cfg.company_name || defaultConfig.company_name],
+      ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+    ])
+  });
+}
+
+function updateUI() {
+  document.getElementById('companyNameDisplay').textContent = config.company_name || defaultConfig.company_name;
+  document.getElementById('welcomeMessage').textContent = config.welcome_message || defaultConfig.welcome_message;
+  
+  // Get operator ID from sessionStorage/localStorage
+  const operatorId = sessionStorage.getItem('operatorId') || localStorage.getItem('operatorId') || 'UNKNOWN';
+  document.getElementById('operatorDisplay').innerHTML = `Operator: <span class="text-cyan-400 font-semibold">${operatorId}</span>`;
+}
+
+// Logout functionality
+document.getElementById('logoutBtn').addEventListener('click', function() {
+  sessionStorage.removeItem('operatorId');
+  localStorage.removeItem('operatorId');
+  window.location.href = '#login';
+  // In a real app, this would redirect to login page
+  alert('Logged out successfully!');
+});
+
+// Module navigation
+document.getElementById('caseReportingCard').addEventListener('click', function() {
+  window.location.href = 'case.html';
+});
+
+document.getElementById('faceRecognitionCard').addEventListener('click', function() {
+  window.location.href = 'face.html';
+});
+
+document.getElementById('licensePlateCard').addEventListener('click', function() {
+  window.location.href = 'plate.html';
+});
+
+document.getElementById('crimeHeatmapCard').addEventListener('click', function() {
+  window.location.href = 'crime.html';
+});
+
+document.getElementById('aiInsightsCard').addEventListener('click', function() {
+  window.location.href = 'insight.html';
+});
+
+document.getElementById('patrolTrackingCard').addEventListener('click', function() {
+  window.location.href = 'patrol.html';
+});
+
+// Initialize
+lucide.createIcons();
+updateUI();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d99973af0a34eb2',t:'MTc3MzA1NDE4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

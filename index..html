@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewEra Investigations - Secure Access</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'orbitron': ['Orbitron', 'monospace'],
+        'rajdhani': ['Rajdhani', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; }
+
+/* Animated gradient background */
+.main-bg {
+  background: #0a0f1e; /* Solid dark blue background */
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Cyber grid overlay */
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Glowing text effects */
+.glow-text {
+  text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor;
+}
+
+.glow-cyan {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 40px #00eaff;
+}
+
+/* Scanner line animation */
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+
+/* Pulse animation for badge */
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 234, 255, 0.5), 0 0 40px rgba(0, 234, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 234, 255, 0.8), 0 0 60px rgba(0, 234, 255, 0.5); }
+}
+
+/* Form inputs */
+.cyber-input {
+  background: rgba(0, 20, 40, 0.6);
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #e0f7ff;
+  width: 100%;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: #00eaff;
+  box-shadow: 0 0 15px rgba(0, 234, 255, 0.4), inset 0 0 15px rgba(0, 234, 255, 0.1);
+}
+
+.cyber-input::placeholder {
+  color: rgba(0, 234, 255, 0.4);
+}
+
+/* Select styling */
+.cyber-select {
+  appearance: none;
+  background: rgba(0, 20, 40, 0.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300eaff' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+/* Button styles */
+.cyber-btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.cyber-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.cyber-btn:hover::before {
+  left: 100%;
+}
+
+.cyber-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-btn-secondary {
+  background: transparent;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+}
+
+.cyber-btn-secondary:hover {
+  background: rgba(0, 234, 255, 0.1);
+}
+
+/* Card styling */
+.cyber-card {
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+}
+
+/* Section details styling */
+.section-details {
+  border-left: 3px solid;
+  padding-left: 20px;
+  margin-left: 10px;
+  position: relative;
+}
+
+.section-details::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+/* Receipt styling */
+#receipt {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #1e293b;
+  padding: 32px;
+  border-radius: 16px;
+  font-family: 'Rajdhani', sans-serif;
+  display: none;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+#receipt .header-stripe {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  margin: -32px -32px 24px -32px;
+  padding: 24px;
+  border-radius: 16px 16px 0 0;
+}
+
+/* Label styling */
+.form-label {
+  color: #7dd3fc;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+/* Image preview */
+.image-preview-container {
+  border: 2px dashed rgba(0, 234, 255, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.image-preview-container:hover {
+  border-color: #00eaff;
+  background: rgba(0, 234, 255, 0.05);
+}
+
+.image-preview-container.has-image {
+  border-style: solid;
+  border-color: #22c55e;
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full main-bg cyber-grid overflow-auto flex items-center justify-center"><!-- Hero Banner -->
+  <header class="absolute top-0 left-0 right-0 border-b border-cyan-500/20">
+   
+      <div class="relative">
+       <div class="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center pulse-glow">
+        <svg class="w-12 h-12 md:w-14 md:h-14 text-white" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /> <line x1="12" y1="2" x2="12" y2="6" /> <line x1="12" y1="18" x2="12" y2="22" /> <line x1="2" y1="12" x2="6" y2="12" /> <line x1="18" y1="12" x2="22" y2="12" />
+        </svg>
+       </div>
+       <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-slate-900 animate-pulse"></div>
+      </div>
+      <div>
+      
+      </div>
+     </div>
+    </div>
+   </div>
+  </header><!-- Login Container -->
+  <main class="w-full h-full flex items-center justify-center pt-24 pb-10 px-6">
+   <div class="w-full max-w-2xl animate-fadeIn"><!-- Login Card -->
+    <div class="cyber-card p-8 md:p-12 space-y-8"><!-- Welcome Message -->
+     <div class="text-center space-y-3">
+      <h2 class="font-orbitron text-3xl md:text-4xl font-bold text-cyan-400">ACCESS PORTAL</h2>
+      <p class="font-rajdhani text-slate-400 text-base">Operator Authentication System</p>
+      <div class="h-1 w-24 bg-gradient-to-r from-blue-500 to-cyan-400 mx-auto rounded"></div>
+     </div><!-- Login Form -->
+     <form id="loginForm" class="space-y-8">
+      <div class="grid md:grid-cols-2 gap-6">
+       <div class="space-y-2"><label class="form-label"> <i data-lucide="user" class="w-4 h-4"></i> Operator ID </label> <input type="text" id="operatorId" class="cyber-input" placeholder="Enter your operator ID" required>
+       </div>
+       <div class="space-y-2"><label class="form-label"> <i data-lucide="lock" class="w-4 h-4"></i> Access Code </label>
+        <div class="flex gap-2"><input type="password" id="accessCode" class="cyber-input flex-1" placeholder="Enter access code"> <button type="button" id="generateBtn" class="cyber-btn px-6 py-3 whitespace-nowrap flex items-center gap-2"> <i data-lucide="refresh-cw" class="w-4 h-4"></i> Generate </button>
+        </div>
+       </div>
+      </div><!-- Error Message -->
+      <div id="errorMsg" class="hidden bg-red-500/20 border border-red-500/50 rounded-lg p-4 text-red-300 text-sm font-rajdhani flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4"></i> <span id="errorText"></span>
+      </div><!-- Login Button --> <button type="submit" class="cyber-btn w-full flex items-center justify-center gap-3 py-4 text-lg"> <i data-lucide="log-in" class="w-6 h-6"></i> Login to System </button>
+     </form><!-- Divider -->
+     <div class="flex items-center gap-3">
+      <div class="flex-1 h-px bg-gradient-to-r from-cyan-500/0 to-cyan-500/20"></div><span class="text-slate-500 text-xs font-rajdhani">OR</span>
+      <div class="flex-1 h-px bg-gradient-to-l from-cyan-500/0 to-cyan-500/20"></div>
+     </div><!-- Info Box -->
+     <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-6 space-y-3">
+      <p class="text-cyan-400 font-rajdhani font-semibold text-base">Demo Credentials</p>
+      <div class="grid md:grid-cols-2 gap-4 text-sm font-rajdhani text-slate-300">
+       <div>
+        <p><span class="text-cyan-400">Operator ID:</span> K****</p>
+        <p><span class="text-cyan-400">Operator ID:</span> ****1</p>
+       </div>
+       <div>
+        <p class="text-slate-500 mt-2">Click Generate to create an access code</p>
+       </div>
+      </div>
+     </div><!-- Security Notice -->
+     <div class="flex items-start gap-3 text-sm text-slate-500 font-rajdhani"><i data-lucide="shield" class="w-5 h-5 mt-0.5 flex-shrink-0 text-cyan-400"></i>
+      <p>This is a secure authentication system. All access attempts are logged and monitored.</p>
+     </div>
+    </div><!-- Footer Message -->
+    <div class="text-center mt-10">
+     <p class="text-slate-600 font-rajdhani text-base">© 2024 NewEra Investigations</p>
+     <p class="text-slate-700 text-sm mt-2">Secure Case Management System v2.0</p>
+    </div>
+   </div>
+  </main><!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 hidden px-6 py-3 rounded-lg font-rajdhani font-semibold z-50 transition-all duration-300 transform translate-x-full"></div>
+  <script>
+// Default configuration
+const defaultConfig = {
+  company_name: 'NEWERA INVESTIGATIONS',
+  tagline: 'ADVANCED CASE REPORTING SYSTEM',
+  primary_color: '#0066ff',
+  secondary_color: '#00eaff',
+  background_color: '#0a0f1e',
+  text_color: '#e0f7ff',
+  accent_color: '#22c55e'
+};
+
+let config = { ...defaultConfig };
+let generatedPassword = '';
+
+// Initialize Element SDK
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (newConfig) => {
+      config = { ...defaultConfig, ...newConfig };
+      updateUI();
+    },
+    mapToCapabilities: (cfg) => ({
+      recolorables: [
+        {
+          get: () => cfg.background_color || defaultConfig.background_color,
+          set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+        },
+        {
+          get: () => cfg.secondary_color || defaultConfig.secondary_color,
+          set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+        },
+        {
+          get: () => cfg.text_color || defaultConfig.text_color,
+          set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+        },
+        {
+          get: () => cfg.primary_color || defaultConfig.primary_color,
+          set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+        },
+        {
+          get: () => cfg.accent_color || defaultConfig.accent_color,
+          set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+        }
+      ],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (cfg) => new Map([
+      ['company_name', cfg.company_name || defaultConfig.company_name],
+      ['tagline', cfg.tagline || defaultConfig.tagline]
+    ])
+  });
+}
+
+function updateUI() {
+  document.getElementById('companyNameDisplay').textContent = config.company_name || defaultConfig.company_name;
+  document.getElementById('taglineDisplay').textContent = config.tagline || defaultConfig.tagline;
+}
+
+// Valid operator IDs
+const validOperatorIds = ['KX1011', 'KX0011'];
+
+// Show toast notification
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg font-rajdhani font-semibold z-50 transition-all duration-300 ${
+    type === 'error' ? 'bg-red-500 text-white' : 'bg-emerald-500 text-white'
+  }`;
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  
+  setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 3000);
+}
+
+// Show error message
+function showError(message) {
+  const errorMsg = document.getElementById('errorMsg');
+  const errorText = document.getElementById('errorText');
+  errorText.textContent = message;
+  errorMsg.classList.remove('hidden');
+}
+
+// Hide error message
+function hideError() {
+  document.getElementById('errorMsg').classList.add('hidden');
+}
+
+// Generate access code
+document.getElementById('generateBtn').addEventListener('click', function() {
+  generatedPassword = Math.random().toString(36).substring(2, 10).toUpperCase();
+  document.getElementById('accessCode').value = generatedPassword;
+  showToast('Access code generated!');
+  hideError();
+});
+
+// Handle login form submission
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const operatorId = document.getElementById('operatorId').value.trim();
+  const accessCode = document.getElementById('accessCode').value.trim();
+  
+  // Validate inputs
+  if (!operatorId) {
+    showError('Please enter your operator ID');
+    return;
+  }
+  
+  if (!accessCode) {
+    showError('Please enter or generate an access code');
+    return;
+  }
+  
+  // Validate operator ID
+  if (!validOperatorIds.includes(operatorId)) {
+    showError('Invalid operator ID. Try: KX1011 or KX0011');
+    return;
+  }
+  
+  // Validate access code
+  if (accessCode !== generatedPassword) {
+    showError('Invalid access code. Generate a new one first');
+    return;
+  }
+  
+  // Success - simulate login
+  showToast('Access granted!');
+  hideError();
+  
+  // Simulate successful login with a brief delay
+  setTimeout(() => {
+    // Redirect to dashboard
+    window.location.href = 'dashboard.html';
+  }, 500);
+});
+
+// Initialize
+lucide.createIcons();
+updateUI();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d998b9432064eb2',t:'MTc3MzA1MzcwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

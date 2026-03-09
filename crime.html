@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crime Heatmap - NewEra Investigations</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'orbitron': ['Orbitron', 'monospace'],
+        'rajdhani': ['Rajdhani', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; }
+
+.main-bg {
+  background: #0a0f1e; /* Solid dark blue background */
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.glow-cyan {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 40px #00eaff;
+}
+
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 234, 255, 0.5), 0 0 40px rgba(0, 234, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 234, 255, 0.8), 0 0 60px rgba(0, 234, 255, 0.5); }
+}
+
+.cyber-card {
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-card:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+}
+
+.cyber-input {
+  background: rgba(0, 50, 100, 0.6);
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  color: white;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  transition: all 0.3s ease;
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: #00eaff;
+  box-shadow: 0 0 20px rgba(0, 234, 255, 0.3);
+}
+
+.cyber-btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cyber-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-btn-secondary {
+  background: transparent;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+  padding: 10px 20px;
+}
+
+.cyber-btn-secondary:hover {
+  background: rgba(0, 234, 255, 0.1);
+}
+
+#map {
+  border-radius: 12px;
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  font-family: 'Rajdhani', sans-serif;
+  background: rgba(0, 30, 60, 0.95) !important;
+  color: white;
+  border: 1px solid rgba(0, 234, 255, 0.3) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(0, 30, 60, 0.95) !important;
+  border-radius: 8px;
+}
+
+.crime-legend {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full main-bg cyber-grid overflow-auto text-white"><!-- HEADER -->
+  <header class="border-b border-cyan-500/20 sticky top-0 z-40">
+   <div class="absolute inset-0 bg-gradient-to-r from-blue-900/50 via-cyan-900/30 to-blue-900/50"></div>
+   <div class="scanner-line"></div>
+   <div class="relative z-10 px-6 py-4 md:px-12 md:py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-4">
+      <div class="relative">
+       <div class="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-gradient-to-br from-orange-600 to-red-400 flex items-center justify-center pulse-glow"><i data-lucide="map-pin" class="w-7 h-7 md:w-8 md:h-8 text-white"></i>
+       </div>
+      </div>
+      <div>
+       <h1 class="font-orbitron text-lg md:text-xl font-bold glow-cyan">CRIME HEATMAP</h1>
+       <p class="font-rajdhani text-cyan-300/70 text-xs tracking-widest">Real-time Crime Analysis</p>
+      </div>
+     </div><button id="backBtn" class="cyber-btn-secondary px-4 py-2 text-sm flex items-center gap-2"> <i data-lucide="arrow-left" class="w-4 h-4"></i> <span class="hidden sm:inline">Back</span> </button>
+    </div>
+   </div>
+  </header><!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-6 py-8 md:px-12 md:py-12"><!-- CONTROLS SECTION -->
+   <div class="fade-in-up mb-8">
+    <div class="cyber-card p-8">
+     <h2 class="font-orbitron text-xl font-bold glow-cyan mb-6">Crime Analysis Filters</h2>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"><!-- Crime Type -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Crime Type</label> <select id="crimeType" class="cyber-input w-full"> <option value="Robbery">Robbery</option> <option value="Assault">Assault</option> <option value="Fraud">Fraud</option> <option value="Theft">Theft</option> <option value="Vandalism">Vandalism</option> <option value="Missing Person">Missing Person</option> <option value="Cyber Crime">Cyber Crime</option> <option value="Drug Offense">Drug Offense</option> <option value="Traffic Accident">Traffic Accident</option> <option value="Other">Other</option> </select>
+      </div><!-- Location -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">City / Area</label> <input type="text" id="locationInput" placeholder="e.g., Kriel, Mpumalanga" class="cyber-input w-full">
+      </div><!-- Radius -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Search Radius (km)</label> <input type="number" id="radiusInput" value="5" min="1" max="50" class="cyber-input w-full">
+      </div>
+     </div><button id="showMapBtn" class="cyber-btn w-full md:w-auto"> <i data-lucide="map" class="inline mr-2 w-4 h-4"></i> Analyze Heatmap </button>
+    </div>
+   </div><!-- MAP SECTION -->
+   <div class="fade-in-up mb-8">
+    <div class="cyber-card p-8">
+     <h3 class="font-orbitron text-lg font-bold glow-cyan mb-4">Live Crime Distribution Map</h3>
+     <div id="map" class="h-96 md:h-[600px] mb-6"></div><!-- LEGEND -->
+     <div class="bg-slate-900/50 p-6 rounded-lg border border-cyan-500/20">
+      <h4 class="font-orbitron text-sm font-bold glow-cyan mb-4">Crime Type Legend</h4>
+      <div class="crime-legend text-rajdhani text-sm">
+       <div class="legend-item">
+        <div class="legend-color" style="background: #FF0000;"></div><span>Robbery</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #FF7F00;"></div><span>Assault</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #FFFF00;"></div><span>Fraud</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #00FF00;"></div><span>Theft</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #00FFFF;"></div><span>Vandalism</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #0000FF;"></div><span>Missing Person</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #FF00FF;"></div><span>Cyber Crime</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #FFA500;"></div><span>Drug Offense</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #00FF7F;"></div><span>Traffic Accident</span>
+       </div>
+       <div class="legend-item">
+        <div class="legend-color" style="background: #FFFFFF;"></div><span>Other</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- STATS SECTION -->
+   <div class="fade-in-up mb-8">
+    <div class="cyber-card p-8">
+     <h3 class="font-orbitron text-lg font-bold glow-cyan mb-4">Analysis Summary</h3>
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-red-500">
+       <div class="text-2xl font-bold text-red-400" id="totalCrimes">
+        0
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Total Incidents
+       </div>
+      </div>
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-orange-500">
+       <div class="text-2xl font-bold text-orange-400" id="avgProbability">
+        0%
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Avg Risk Level
+       </div>
+      </div>
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-yellow-500">
+       <div class="text-2xl font-bold text-yellow-400" id="crimeTypeDisplay">
+        --
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Primary Type
+       </div>
+      </div>
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-cyan-500">
+       <div class="text-2xl font-bold text-cyan-400" id="locationDisplay">
+        --
+       </div>
+       <div class="text-xs text-cyan-300/70 mt-1 font-rajdhani">
+        Area
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </main><!-- FOOTER -->
+  <footer class="border-t border-cyan-500/20 mt-12 py-6 px-6 md:px-12">
+   <div class="max-w-7xl mx-auto">
+    <p class="font-rajdhani text-slate-500 text-sm text-center">© 2024 NewEra Investigations - Crime Analysis System v2.0</p>
+   </div>
+  </footer>
+  <script>
+// Initialize map
+let map = L.map('map').setView([-26.3, 29.2], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Crime type colors
+const crimeColors = {
+    "Robbery": "#FF0000",
+    "Assault": "#FF7F00",
+    "Fraud": "#FFFF00",
+    "Theft": "#00FF00",
+    "Vandalism": "#00FFFF",
+    "Missing Person": "#0000FF",
+    "Cyber Crime": "#FF00FF",
+    "Drug Offense": "#FFA500",
+    "Traffic Accident": "#00FF7F",
+    "Other": "#FFFFFF"
+};
+
+let currentCrimes = [];
+
+// Random crime points generator
+function generateRandomCrimes(centerLat, centerLng, count, crimeType, radius) {
+    let crimes = [];
+    const radiusInDegrees = radius / 111;
+    
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * radiusInDegrees;
+        const latOffset = distance * Math.cos(angle);
+        const lngOffset = distance * Math.sin(angle);
+        const prob = Math.floor(Math.random() * 35) + 60;
+        
+        crimes.push({
+            lat: centerLat + latOffset,
+            lng: centerLng + lngOffset,
+            type: crimeType,
+            probability: prob
+        });
+    }
+    return crimes;
+}
+
+// Show crime map
+document.getElementById("showMapBtn").addEventListener("click", function() {
+    const type = document.getElementById("crimeType").value;
+    const location = document.getElementById("locationInput").value || "Kriel, Mpumalanga";
+    const radius = parseFloat(document.getElementById("radiusInput").value) || 5;
+
+    const centerLat = -26.3;
+    const centerLng = 29.2;
+
+    currentCrimes = generateRandomCrimes(centerLat, centerLng, 30, type, radius);
+
+    // Remove old markers
+    map.eachLayer((layer) => {
+        if (layer instanceof L.CircleMarker) map.removeLayer(layer);
+    });
+
+    // Add markers
+    currentCrimes.forEach(c => {
+        L.circleMarker([c.lat, c.lng], {
+            radius: 10,
+            color: crimeColors[c.type] || "#00eaff",
+            fillColor: crimeColors[c.type] || "#00eaff",
+            fillOpacity: 0.7,
+            weight: 2
+        }).addTo(map)
+        .bindPopup(`<strong style="color: ${crimeColors[c.type]}">${c.type}</strong><br>
+                    Risk Level: ${c.probability}%<br>
+                    Area: ${location}`);
+    });
+
+    // Update stats
+    const avgProb = Math.round(currentCrimes.reduce((a, b) => a + b.probability, 0) / currentCrimes.length);
+    document.getElementById("totalCrimes").textContent = currentCrimes.length;
+    document.getElementById("avgProbability").textContent = avgProb + "%";
+    document.getElementById("crimeTypeDisplay").textContent = type;
+    document.getElementById("locationDisplay").textContent = location.split(",")[0];
+
+    map.setView([centerLat, centerLng], 13);
+});
+
+// Back button
+document.getElementById("backBtn").addEventListener("click", function() {
+    window.history.back();
+});
+
+// Initialize Lucide icons
+lucide.createIcons();
+
+// Load initial map
+document.getElementById("showMapBtn").click();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d999f2f62554eb2',t:'MTc3MzA1NDUwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

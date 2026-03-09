@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Prompt Engine - NewEra Investigations</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'orbitron': ['Orbitron', 'monospace'],
+        'rajdhani': ['Rajdhani', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; }
+
+.main-bg {
+  background: #0a0f1e; /* Solid dark blue background */
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.glow-cyan {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 40px #00eaff;
+}
+
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 234, 255, 0.5), 0 0 40px rgba(0, 234, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 234, 255, 0.8), 0 0 60px rgba(0, 234, 255, 0.5); }
+}
+
+.cyber-card {
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-card:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+}
+
+.cyber-input {
+  background: rgba(0, 50, 100, 0.6);
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  color: white;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  transition: all 0.3s ease;
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: #00eaff;
+  box-shadow: 0 0 20px rgba(0, 234, 255, 0.3);
+}
+
+.cyber-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.cyber-btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cyber-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-btn-secondary {
+  background: transparent;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+  padding: 10px 20px;
+}
+
+.cyber-btn-secondary:hover {
+  background: rgba(0, 234, 255, 0.1);
+}
+
+.prompt-display {
+  background: rgba(0, 20, 40, 0.8);
+  border: 2px solid rgba(0, 234, 255, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  font-family: 'Rajdhani', monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+  display: none;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.prompt-display::-webkit-scrollbar {
+  width: 8px;
+}
+
+.prompt-display::-webkit-scrollbar-track {
+  background: rgba(0, 234, 255, 0.1);
+  border-radius: 10px;
+}
+
+.prompt-display::-webkit-scrollbar-thumb {
+  background: rgba(0, 234, 255, 0.5);
+  border-radius: 10px;
+}
+
+.ai-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  display: none;
+}
+
+.ai-button {
+  background: linear-gradient(135deg, rgba(0, 100, 200, 0.6) 0%, rgba(0, 200, 255, 0.4) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.4);
+  color: white;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ai-button:hover {
+  background: linear-gradient(135deg, rgba(0, 150, 255, 0.8) 0%, rgba(0, 234, 255, 0.6) 100%);
+  box-shadow: 0 0 25px rgba(0, 234, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.copy-notification {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: linear-gradient(135deg, #00eaff 0%, #0099ff 100%);
+  color: #001a33;
+  padding: 14px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-family: 'Rajdhani', sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+  animation: slideIn 0.3s ease-out;
+  z-index: 50;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100px) translateY(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full main-bg cyber-grid overflow-auto text-white"><!-- HEADER -->
+  <header class="border-b border-cyan-500/20 sticky top-0 z-40">
+   <div class="absolute inset-0 bg-gradient-to-r from-blue-900/50 via-cyan-900/30 to-blue-900/50"></div>
+   <div class="scanner-line"></div>
+   <div class="relative z-10 px-6 py-4 md:px-12 md:py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-4">
+      <div class="relative">
+       <div class="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-gradient-to-br from-purple-600 to-pink-400 flex items-center justify-center pulse-glow"><i data-lucide="zap" class="w-7 h-7 md:w-8 md:h-8 text-white"></i>
+       </div>
+      </div>
+      <div>
+       <h1 class="font-orbitron text-lg md:text-xl font-bold glow-cyan">AI PROMPT ENGINE</h1>
+       <p class="font-rajdhani text-cyan-300/70 text-xs tracking-widest">Investigation Intelligence Generator</p>
+      </div>
+     </div><button id="backBtn" class="cyber-btn-secondary px-4 py-2 text-sm flex items-center gap-2"> <i data-lucide="arrow-left" class="w-4 h-4"></i> <span class="hidden sm:inline">Back</span> </button>
+    </div>
+   </div>
+  </header><!-- MAIN CONTENT -->
+  <main class="max-w-4xl mx-auto px-6 py-8 md:px-12 md:py-12"><!-- INVESTIGATION INPUT FORM -->
+   <div class="fade-in-up mb-8">
+    <div class="cyber-card p-8">
+     <h2 class="font-orbitron text-lg font-bold glow-cyan mb-6">Generate Investigation Prompt</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"><!-- Location Input -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Location / City</label> <input type="text" id="locationInput" placeholder="e.g., Kriel, Mpumalanga" class="cyber-input w-full">
+      </div><!-- Crime Type Selector -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Crime Type</label> <select id="crimeType" class="cyber-input w-full"> <option value="Robbery">Robbery</option> <option value="Assault">Assault</option> <option value="Fraud">Fraud</option> <option value="Theft">Theft</option> <option value="Vandalism">Vandalism</option> <option value="Missing Person">Missing Person</option> <option value="Cyber Crime">Cyber Crime</option> <option value="Drug Offense">Drug Offense</option> <option value="Traffic Accident">Traffic Accident</option> <option value="Homicide">Homicide</option> <option value="Burglary">Burglary</option> <option value="Human Trafficking">Human Trafficking</option> <option value="Other">Other</option> </select>
+      </div>
+     </div><!-- Description Textarea -->
+     <div class="mb-6"><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Incident Description</label> <textarea id="descriptionInput" rows="4" placeholder="Enter a detailed description of the incident, suspects, witnesses, timeline, etc." class="cyber-input w-full resize-none"></textarea>
+     </div><!-- Generate Button --> <button id="generateBtn" class="cyber-btn w-full md:w-auto"> <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Prompt </button>
+    </div>
+   </div><!-- PROMPT DISPLAY -->
+   <div class="fade-in-up mb-8">
+    <div id="promptDisplay" class="prompt-display"></div>
+   </div><!-- AI ENGINE BUTTONS -->
+   <div class="fade-in-up">
+    <div id="aiButtonsContainer" class="ai-buttons-grid"><button class="ai-button" data-engine="openai"> <i data-lucide="brain" class="w-5 h-5 mx-auto mb-2"></i> ChatGPT Investigation </button> <button class="ai-button" data-engine="gemini"> <i data-lucide="search" class="w-5 h-5 mx-auto mb-2"></i> Google Gemini </button> <button class="ai-button" data-engine="claude"> <i data-lucide="lightbulb" class="w-5 h-5 mx-auto mb-2"></i> Claude AI </button> <button class="ai-button" data-engine="copy"> <i data-lucide="copy" class="w-5 h-5 mx-auto mb-2"></i> Copy to Clipboard </button>
+    </div>
+   </div>
+  </main><!-- FOOTER -->
+  <footer class="border-t border-cyan-500/20 mt-12 py-6 px-6 md:px-12">
+   <div class="max-w-7xl mx-auto">
+    <p class="font-rajdhani text-slate-500 text-sm text-center">© 2024 NewEra Investigations - AI Prompt Engine v1.0</p>
+   </div>
+  </footer>
+  <script>
+let currentPrompt = "";
+
+// AI engine configurations
+const aiEngines = {
+  openai: {
+    name: "ChatGPT",
+    url: "https://chat.openai.com/",
+    action: "openai"
+  },
+  gemini: {
+    name: "Google Gemini",
+    url: "https://gemini.google.com/",
+    action: "gemini"
+  },
+  claude: {
+    name: "Claude AI",
+    url: "https://claude.ai/",
+    action: "claude"
+  },
+  copy: {
+    name: "Copy to Clipboard",
+    url: null,
+    action: "copy"
+  }
+};
+
+// Generate prompt from form inputs
+document.getElementById("generateBtn").addEventListener("click", function() {
+  const location = document.getElementById("locationInput").value.trim() || "Unknown Location";
+  const crimeType = document.getElementById("crimeType").value;
+  const description = document.getElementById("descriptionInput").value.trim() || "No additional details provided";
+
+  const timestamp = new Date().toLocaleString();
+
+  // Comprehensive investigation prompt
+  currentPrompt = `INVESTIGATION INTELLIGENCE REQUEST
+═══════════════════════════════════════════════════════════
+
+INCIDENT CLASSIFICATION
+• Crime Type: ${crimeType}
+• Location: ${location}
+• Generated: ${timestamp}
+
+INCIDENT DETAILS
+${description}
+
+INVESTIGATION REQUIREMENTS
+Please provide comprehensive investigative intelligence including:
+
+1. ANALYSIS & ASSESSMENT
+   - Threat level evaluation
+   - Modus operandi patterns
+   - Comparison with similar cases
+   - Risk assessment for continued activity
+
+2. SUSPECT PROFILING
+   - Likely suspect demographics
+   - Psychological profile
+   - Motivation analysis
+   - Known associated criminal networks
+
+3. INVESTIGATIVE LEADS
+   - Recommended investigative approaches
+   - Witness interview strategies
+   - Evidence collection priorities
+   - Surveillance recommendations
+
+4. EVIDENCE CONSIDERATIONS
+   - Key evidence types to seek
+   - Digital forensics opportunities
+   - Physical evidence patterns
+   - Timeline reconstruction
+
+5. INTELLIGENCE PRODUCTS
+   - Connection to other cases
+   - Pattern analysis
+   - Network mapping suggestions
+   - Geographic profiling insights
+
+6. OPERATIONAL RECOMMENDATIONS
+   - Immediate action items
+   - Resource allocation
+   - Inter-agency coordination needs
+   - Risk mitigation strategies
+
+Please provide detailed, actionable intelligence to support this investigation.`;
+
+  // Display prompt
+  const promptDisplay = document.getElementById("promptDisplay");
+  promptDisplay.textContent = currentPrompt;
+  promptDisplay.style.display = "block";
+
+  // Show AI buttons
+  const aiButtonsContainer = document.getElementById("aiButtonsContainer");
+  aiButtonsContainer.style.display = "grid";
+
+  // Scroll to prompt
+  promptDisplay.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+// AI button event handlers
+document.querySelectorAll(".ai-button").forEach(btn => {
+  btn.addEventListener("click", function() {
+    const engine = this.dataset.engine;
+    
+    if (engine === "copy") {
+      // Copy to clipboard
+      navigator.clipboard.writeText(currentPrompt).then(() => {
+        showCopyNotification("Prompt copied to clipboard!");
+      }).catch(() => {
+        showCopyNotification("Failed to copy prompt");
+      });
+    } else {
+      // Copy prompt and open AI engine
+      navigator.clipboard.writeText(currentPrompt).then(() => {
+        const engineUrl = aiEngines[engine].url;
+        if (engineUrl) {
+          window.open(engineUrl, "_blank", "noopener,noreferrer");
+        }
+      });
+    }
+  });
+});
+
+// Copy notification
+function showCopyNotification(message) {
+  const notification = document.createElement("div");
+  notification.className = "copy-notification";
+  notification.textContent = message;
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    notification.remove();
+  }, 2500);
+}
+
+// Back button
+document.getElementById("backBtn").addEventListener("click", function() {
+  window.history.back();
+});
+
+// Initialize Lucide icons
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d99b6c410633517',t:'MTc3MzA1NTQ3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

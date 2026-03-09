@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>License Plate Recognition - NewEra Investigations</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'orbitron': ['Orbitron', 'monospace'],
+        'rajdhani': ['Rajdhani', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; }
+
+.main-bg {
+  background: #0a0f1e; /* Solid dark blue background */
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.glow-cyan {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 40px #00eaff;
+}
+
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 234, 255, 0.5), 0 0 40px rgba(0, 234, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 234, 255, 0.8), 0 0 60px rgba(0, 234, 255, 0.5); }
+}
+
+.cyber-card {
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-card:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+}
+
+.cyber-input {
+  background: rgba(0, 50, 100, 0.6);
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  color: white;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  transition: all 0.3s ease;
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: #00eaff;
+  box-shadow: 0 0 20px rgba(0, 234, 255, 0.3);
+}
+
+.cyber-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.cyber-btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cyber-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-btn-secondary {
+  background: transparent;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+  padding: 10px 20px;
+}
+
+.cyber-btn-secondary:hover {
+  background: rgba(0, 234, 255, 0.1);
+}
+
+#preview {
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: none;
+  border: 2px solid rgba(0, 234, 255, 0.5);
+}
+
+.scan-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 234, 255, 0.5) 50%, transparent 100%);
+  animation: scanHorizontal 2s linear infinite;
+  display: none;
+  border-radius: 12px;
+}
+
+@keyframes scanHorizontal {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.scan-spinner {
+  display: none;
+  width: 120px;
+  height: 120px;
+  border: 4px solid rgba(0, 234, 255, 0.3);
+  border-top: 4px solid #00eaff;
+  border-radius: 50%;
+  margin: 30px auto;
+  animation: spin 1s linear infinite;
+  position: relative;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.scan-percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #00eaff;
+  font-weight: bold;
+  font-family: 'Orbitron', monospace;
+  font-size: 18px;
+}
+
+.result-card {
+  display: none;
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.detailed-report {
+  display: none;
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 2px solid #00eaff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full main-bg cyber-grid overflow-auto text-white"><!-- HEADER -->
+  <header class="border-b border-cyan-500/20 sticky top-0 z-40">
+   <div class="absolute inset-0 bg-gradient-to-r from-blue-900/50 via-cyan-900/30 to-blue-900/50"></div>
+   <div class="scanner-line"></div>
+   <div class="relative z-10 px-6 py-4 md:px-12 md:py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-4">
+      <div class="relative">
+       <div class="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-gradient-to-br from-amber-600 to-orange-400 flex items-center justify-center pulse-glow"><i data-lucide="camera" class="w-7 h-7 md:w-8 md:h-8 text-white"></i>
+       </div>
+      </div>
+      <div>
+       <h1 class="font-orbitron text-lg md:text-xl font-bold glow-cyan">LICENSE PLATE RECOGNITION</h1>
+       <p class="font-rajdhani text-cyan-300/70 text-xs tracking-widest">Vehicle Identification System</p>
+      </div>
+     </div><button id="backBtn" class="cyber-btn-secondary px-4 py-2 text-sm flex items-center gap-2"> <i data-lucide="arrow-left" class="w-4 h-4"></i> <span class="hidden sm:inline">Back</span> </button>
+    </div>
+   </div>
+  </header><!-- MAIN CONTENT -->
+  <main class="max-w-5xl mx-auto px-6 py-8 md:px-12 md:py-12"><!-- SCAN CONTROLS -->
+   <div class="fade-in-up mb-8">
+    <div class="cyber-card p-8">
+     <h2 class="font-orbitron text-lg font-bold glow-cyan mb-6">Vehicle Scan</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6"><!-- Crime Type -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Incident Type</label> <select id="crimeType" class="cyber-input w-full"> <option>Accident</option> <option>Theft</option> <option>Hijacking</option> <option>Unauthorized Use</option> <option>Hit &amp; Run</option> </select>
+      </div><!-- Last Place Seen -->
+      <div><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Last Location</label> <input type="text" id="lastPlace" placeholder="Enter location" class="cyber-input w-full">
+      </div>
+     </div><!-- Image Upload -->
+     <div class="mt-6"><label class="font-rajdhani text-cyan-300/80 text-sm font-semibold mb-2 block">Upload Vehicle Image</label> <input type="file" id="imageUpload" accept="image/*" class="cyber-input w-full">
+     </div><!-- Image Preview -->
+     <div class="relative mt-6"><img id="preview" alt="Vehicle preview">
+      <div class="scan-overlay"></div>
+     </div><!-- Scan Button --> <button id="scanBtn" class="cyber-btn w-full mt-6"> <i data-lucide="scan" class="inline mr-2 w-4 h-4"></i> Initiate Plate Recognition </button>
+    </div>
+   </div><!-- SCANNING ANIMATION -->
+   <div class="fade-in-up mb-8">
+    <div class="scan-spinner"><span class="scan-percent">0%</span>
+    </div>
+   </div><!-- SCAN RESULTS -->
+   <div class="fade-in-up">
+    <div id="resultCard" class="result-card">
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-amber-500">
+       <div class="text-sm font-rajdhani text-amber-300/70">
+        License Plate
+       </div>
+       <div class="text-xl font-bold text-amber-400 mt-1 font-mono" id="plateResult">
+        --
+       </div>
+      </div>
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-orange-500">
+       <div class="text-sm font-rajdhani text-orange-300/70">
+        Vehicle Type
+       </div>
+       <div class="text-xl font-bold text-orange-400 mt-1" id="vehicleTypeResult">
+        --
+       </div>
+      </div>
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-green-500">
+       <div class="text-sm font-rajdhani text-green-300/70">
+        Match Confidence
+       </div>
+       <div class="text-xl font-bold text-green-400 mt-1" id="confidenceResult">
+        --
+       </div>
+      </div>
+      <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-cyan-500">
+       <div class="text-sm font-rajdhani text-cyan-300/70">
+        Status
+       </div>
+       <div class="text-xl font-bold text-cyan-400 mt-1" id="statusResult">
+        --
+       </div>
+      </div>
+     </div><button id="generateReceiptBtn" class="cyber-btn w-full md:w-auto"> <i data-lucide="file-text" class="inline mr-2 w-4 h-4"></i> Generate Report </button>
+    </div>
+   </div><!-- DETAILED REPORT -->
+   <div id="detailedReportContainer" class="fade-in-up detailed-report">
+    <div class="flex justify-between items-start mb-6">
+     <div>
+      <h3 class="font-orbitron text-xl font-bold glow-cyan mb-2">VEHICLE REPORT</h3>
+      <p class="font-rajdhani text-xs text-cyan-300/60">Reference: <span id="reportRef" class="font-mono">REF-0000001</span></p>
+     </div><img id="reportImage" src="" alt="Vehicle" class="w-20 h-20 rounded-lg border border-cyan-500/50 object-cover">
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+     <div>
+      <p class="font-rajdhani text-xs text-cyan-300/60 mb-1">License Plate</p>
+      <p class="font-orbitron text-2xl font-bold text-amber-400 font-mono" id="reportPlate">--</p>
+     </div>
+     <div>
+      <p class="font-rajdhani text-xs text-cyan-300/60 mb-1">Vehicle Type</p>
+      <p class="font-orbitron text-lg font-bold text-cyan-300" id="reportVehicleType">--</p>
+     </div>
+     <div>
+      <p class="font-rajdhani text-xs text-cyan-300/60 mb-1">Color</p>
+      <p class="font-orbitron text-lg font-bold text-cyan-300" id="reportColor">--</p>
+     </div>
+     <div>
+      <p class="font-rajdhani text-xs text-cyan-300/60 mb-1">Last Location</p>
+      <p class="font-orbitron text-lg font-bold text-cyan-300" id="reportLastPlace">--</p>
+     </div>
+    </div>
+    <div class="bg-slate-900/50 p-4 rounded-lg border border-cyan-500/20 mb-6">
+     <p class="font-rajdhani text-xs text-cyan-300/60 mb-2">Incident Type</p>
+     <p class="font-rajdhani text-sm text-cyan-300" id="reportCrime">--</p>
+    </div>
+    <div class="grid grid-cols-3 gap-4 mb-6">
+     <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-green-500">
+      <p class="text-xs font-rajdhani text-green-300/70">Confidence</p>
+      <p class="text-2xl font-bold text-green-400 mt-2" id="reportConfidence">--</p>
+     </div>
+     <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-cyan-500">
+      <p class="text-xs font-rajdhani text-cyan-300/70">Status</p>
+      <p class="text-2xl font-bold text-cyan-400 mt-2">FLAGGED</p>
+     </div>
+     <div class="bg-slate-900/50 p-4 rounded-lg border-l-3 border-orange-500">
+      <p class="text-xs font-rajdhani text-orange-300/70">Priority</p>
+      <p class="text-2xl font-bold text-orange-400 mt-2" id="reportPriority">HIGH</p>
+     </div>
+    </div>
+    <div class="flex gap-4"><button id="downloadPdfBtn" class="cyber-btn flex-1"> <i data-lucide="download" class="inline mr-2 w-4 h-4"></i> Download PDF </button> <button id="newScanBtn" class="cyber-btn-secondary flex-1"> <i data-lucide="refresh-cw" class="inline mr-2 w-4 h-4"></i> New Scan </button>
+    </div>
+   </div>
+  </main><!-- FOOTER -->
+  <footer class="border-t border-cyan-500/20 mt-12 py-6 px-6 md:px-12">
+   <div class="max-w-7xl mx-auto">
+    <p class="font-rajdhani text-slate-500 text-sm text-center">© 2024 NewEra Investigations - License Plate Recognition System v2.0</p>
+   </div>
+  </footer>
+  <script>
+let scanResult = {};
+
+// Image upload preview
+document.getElementById("imageUpload").addEventListener("change", function(event) {
+  const preview = document.getElementById("preview");
+  if (event.target.files && event.target.files[0]) {
+    preview.src = URL.createObjectURL(event.target.files[0]);
+    preview.style.display = "block";
+  } else {
+    preview.style.display = "none";
+  }
+});
+
+// Generate random license plate
+function generatePlate() {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const nums = "0123456789";
+  return letters.charAt(Math.floor(Math.random()*26))+
+         letters.charAt(Math.floor(Math.random()*26))+" "+
+         nums.charAt(Math.floor(Math.random()*10))+
+         nums.charAt(Math.floor(Math.random()*10))+
+         nums.charAt(Math.floor(Math.random()*10))+" "+
+         letters.charAt(Math.floor(Math.random()*26))+
+         letters.charAt(Math.floor(Math.random()*26));
+}
+
+// Scan button
+document.getElementById("scanBtn").addEventListener("click", function(){
+  if (!document.getElementById("imageUpload").files[0]) {
+    return;
+  }
+
+  const spinner = document.querySelector(".scan-spinner");
+  const resultCard = document.getElementById("resultCard");
+  const detailedReport = document.getElementById("detailedReportContainer");
+  const scanPercent = document.querySelector(".scan-percent");
+  const overlay = document.querySelector(".scan-overlay");
+
+  resultCard.style.display = "none";
+  detailedReport.style.display = "none";
+  spinner.style.display = "block";
+  overlay.style.display = "block";
+  scanPercent.textContent = "0%";
+
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 25;
+    if (progress > 100) progress = 100;
+    scanPercent.textContent = Math.floor(progress) + "%";
+    if (progress >= 100) clearInterval(interval);
+  }, 300);
+
+  setTimeout(() => {
+    spinner.style.display = "none";
+    overlay.style.display = "none";
+
+    const plate = generatePlate();
+    const crime = document.getElementById("crimeType").value;
+    const lastPlace = document.getElementById("lastPlace").value || "Unknown";
+    const probability = Math.floor(Math.random() * 35) + 60;
+    const vehicleTypes = ["Sedan", "SUV", "Truck", "Van", "Motorbike"];
+    const colors = ["White", "Black", "Silver", "Blue", "Red", "Gray"];
+    const vehicleType = vehicleTypes[Math.floor(Math.random()*vehicleTypes.length)];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+
+    scanResult = {
+      plate,
+      crime,
+      lastPlace,
+      vehicleType,
+      color,
+      probability,
+      imageSrc: document.getElementById("preview").src
+    };
+
+    document.getElementById("plateResult").textContent = plate;
+    document.getElementById("vehicleTypeResult").textContent = vehicleType;
+    document.getElementById("confidenceResult").textContent = probability + "%";
+    document.getElementById("statusResult").textContent = "MATCH DETECTED";
+
+    resultCard.style.display = "block";
+  }, 3000);
+});
+
+// Generate report button
+document.getElementById("generateReceiptBtn").addEventListener("click", function() {
+  document.getElementById("reportRef").textContent = "REF-" + String(Math.floor(Math.random() * 999999)).padStart(6, '0');
+  document.getElementById("reportImage").src = scanResult.imageSrc;
+  document.getElementById("reportPlate").textContent = scanResult.plate;
+  document.getElementById("reportVehicleType").textContent = scanResult.vehicleType;
+  document.getElementById("reportColor").textContent = scanResult.color;
+  document.getElementById("reportLastPlace").textContent = scanResult.lastPlace;
+  document.getElementById("reportCrime").textContent = scanResult.crime;
+  document.getElementById("reportConfidence").textContent = scanResult.probability + "%";
+  document.getElementById("reportPriority").textContent = scanResult.probability > 75 ? "CRITICAL" : "HIGH";
+
+  document.getElementById("resultCard").style.display = "none";
+  document.getElementById("detailedReportContainer").style.display = "block";
+});
+
+// Download PDF
+document.getElementById("downloadPdfBtn").addEventListener("click", function() {
+  const element = document.getElementById("detailedReportContainer");
+  html2pdf().from(element).save(`Vehicle_Plate_${scanResult.plate.replace(/\s/g, "_")}.pdf`);
+});
+
+// New scan button
+document.getElementById("newScanBtn").addEventListener("click", function() {
+  document.getElementById("resultCard").style.display = "none";
+  document.getElementById("detailedReportContainer").style.display = "none";
+  document.getElementById("imageUpload").value = "";
+  document.getElementById("preview").style.display = "none";
+});
+
+// Back button
+document.getElementById("backBtn").addEventListener("click", function() {
+  window.history.back();
+});
+
+// Initialize Lucide icons
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d99ab3b00074eb2',t:'MTc3MzA1NTAwMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

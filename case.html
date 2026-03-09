@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewEra Investigations - Advanced Case Report</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'orbitron': ['Orbitron', 'monospace'],
+        'rajdhani': ['Rajdhani', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; }
+
+/* Animated gradient background */
+.main-bg {
+  background: #0a0f1e; /* Solid dark blue background */
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Cyber grid overlay */
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Glowing text effects */
+.glow-text {
+  text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor;
+}
+
+.glow-cyan {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 40px #00eaff;
+}
+
+/* Scanner line animation */
+.scanner-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+
+/* Pulse animation for badge */
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 234, 255, 0.5), 0 0 40px rgba(0, 234, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 234, 255, 0.8), 0 0 60px rgba(0, 234, 255, 0.5); }
+}
+
+/* Form inputs */
+.cyber-input {
+  background: rgba(0, 20, 40, 0.6);
+  border: 1px solid rgba(0, 234, 255, 0.3);
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #e0f7ff;
+  width: 100%;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: #00eaff;
+  box-shadow: 0 0 15px rgba(0, 234, 255, 0.4), inset 0 0 15px rgba(0, 234, 255, 0.1);
+}
+
+.cyber-input::placeholder {
+  color: rgba(0, 234, 255, 0.4);
+}
+
+/* Select styling */
+.cyber-select {
+  appearance: none;
+  background: rgba(0, 20, 40, 0.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300eaff' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+/* Button styles */
+.cyber-btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.cyber-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.cyber-btn:hover::before {
+  left: 100%;
+}
+
+.cyber-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 234, 255, 0.4);
+}
+
+.cyber-btn-secondary {
+  background: transparent;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+}
+
+.cyber-btn-secondary:hover {
+  background: rgba(0, 234, 255, 0.1);
+}
+
+/* Card styling */
+.cyber-card {
+  background: linear-gradient(135deg, rgba(0, 30, 60, 0.8) 0%, rgba(0, 15, 30, 0.9) 100%);
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00eaff, transparent);
+}
+
+/* Section details styling */
+.section-details {
+  border-left: 3px solid;
+  padding-left: 20px;
+  margin-left: 10px;
+  position: relative;
+}
+
+.section-details::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+/* Receipt styling */
+#receipt {
+  background: linear-gradient(180deg, #340edf 0%, #121314 100%);
+  color: #1e293b;
+  padding: 32px;
+  border-radius: 16px;
+  font-family: 'Rajdhani', sans-serif;
+  display: none;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+#receipt .header-stripe {
+  background: linear-gradient(135deg, #0066ff 0%, #00eaff 100%);
+  margin: -32px -32px 24px -32px;
+  padding: 24px;
+  border-radius: 16px 16px 0 0;
+}
+
+/* Label styling */
+.form-label {
+  color: #7dd3fc;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+/* Image preview */
+.image-preview-container {
+  border: 2px dashed rgba(0, 234, 255, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.image-preview-container:hover {
+  border-color: #00eaff;
+  background: rgba(0, 234, 255, 0.05);
+}
+
+.image-preview-container.has-image {
+  border-style: solid;
+  border-color: #22c55e;
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full main-bg cyber-grid overflow-auto"><!-- Hero Banner -->
+  <header class="relative overflow-hidden">
+   <div class="absolute inset-0 bg-gradient-to-r from-blue-900/50 via-cyan-900/30 to-blue-900/50"></div>
+   <div class="scanner-line"></div>
+   <div class="relative z-10 px-6 py-8 md:px-12 md:py-12">
+    <div class="max-w-6xl mx-auto">
+     <div class="flex flex-col md:flex-row items-center justify-between gap-6"><!-- Logo & Title Section -->
+      <div class="flex items-center gap-6"><!-- Animated Logo -->
+       <div class="relative">
+        <div class="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center pulse-glow">
+         <svg class="w-12 h-12 md:w-14 md:h-14 text-white" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /> <line x1="12" y1="2" x2="12" y2="6" /> <line x1="12" y1="18" x2="12" y2="22" /> <line x1="2" y1="12" x2="6" y2="12" /> <line x1="18" y1="12" x2="22" y2="12" />
+         </svg>
+        </div>
+        <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-slate-900 animate-pulse"></div>
+       </div>
+       <div>
+        <h1 id="companyNameDisplay" class="font-orbitron text-2xl md:text-4xl font-bold glow-cyan tracking-wider">NEWERA INVESTIGATIONS</h1>
+        <p id="taglineDisplay" class="font-rajdhani text-cyan-300/80 text-lg md:text-xl tracking-widest mt-1">ADVANCED CASE REPORTING SYSTEM</p>
+       </div>
+      </div><!-- Status & Info -->
+      <div class="flex flex-col items-end gap-3">
+       <div class="status-badge status-active"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> System Online
+       </div>
+       <div class="text-cyan-400/60 font-rajdhani text-sm">
+        Secure • Encrypted • Confidential
+       </div>
+      </div>
+     </div><!-- Stats Bar -->
+     <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/20">
+       <div class="text-cyan-400 text-2xl font-orbitron font-bold">
+        24/7
+       </div>
+       <div class="text-slate-400 text-sm font-rajdhani">
+        Operations
+       </div>
+      </div>
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/20">
+       <div class="text-cyan-400 text-2xl font-orbitron font-bold">
+        256-bit
+       </div>
+       <div class="text-slate-400 text-sm font-rajdhani">
+        Encryption
+       </div>
+      </div>
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/20">
+       <div class="text-cyan-400 text-2xl font-orbitron font-bold">
+        ISO
+       </div>
+       <div class="text-slate-400 text-sm font-rajdhani">
+        Certified
+       </div>
+      </div>
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/20">
+       <div class="text-cyan-400 text-2xl font-orbitron font-bold">
+        100%
+       </div>
+       <div class="text-slate-400 text-sm font-rajdhani">
+        Confidential
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Decorative bottom border -->
+   <div class="h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent"></div>
+  </header><!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-6 py-10">
+   <form id="caseForm" class="space-y-8"><!-- Case Information Card -->
+    <div class="cyber-card p-6 md:p-8">
+     <h2 class="font-orbitron text-xl text-cyan-400 mb-6 flex items-center gap-3"><i data-lucide="file-text" class="w-5 h-5"></i> Case Information</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div><label class="form-label"> <i data-lucide="hash" class="w-4 h-4"></i> Case Number </label> <input type="text" id="caseNumber" class="cyber-input" readonly>
+      </div>
+      <div><label class="form-label"> <i data-lucide="calendar" class="w-4 h-4"></i> Date &amp; Time </label> <input type="text" id="dateTime" class="cyber-input" readonly>
+      </div>
+      <div><label class="form-label"> <i data-lucide="shield" class="w-4 h-4"></i> Report Authority </label> <select id="authority" class="cyber-input cyber-select"> <option>Admin</option> <option>Technologist</option> <option>Senior Investigator</option> <option>Field Agent</option> </select>
+      </div>
+      <div><label class="form-label"> <i data-lucide="user" class="w-4 h-4"></i> Initials &amp; Surname </label> <input type="text" id="initials" class="cyber-input" placeholder="e.g., J. Smith">
+      </div>
+     </div>
+    </div><!-- Case Details Card -->
+    <div class="cyber-card p-6 md:p-8">
+     <h2 class="font-orbitron text-xl text-cyan-400 mb-6 flex items-center gap-3"><i data-lucide="folder-open" class="w-5 h-5"></i> Case Details</h2>
+     <div class="space-y-6">
+      <div><label class="form-label"> <i data-lucide="tag" class="w-4 h-4"></i> Case Type </label> <select id="caseType" class="cyber-input cyber-select"> <option>Robbery</option> <option>Assault</option> <option>Fraud</option> <option>Theft</option> <option>Vandalism</option> <option>Missing Person</option> <option>Cyber Crime</option> <option>Drug Offense</option> <option>Traffic Accident</option> <option>Corporate Investigation</option> <option>Background Check</option> <option>Surveillance</option> <option>Other</option> </select>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <div><label class="form-label"> <i data-lucide="map-pin" class="w-4 h-4"></i> Location </label> <input type="text" id="location" class="cyber-input" placeholder="City, Province, Suburb">
+       </div>
+       <div><label class="form-label"> <i data-lucide="home" class="w-4 h-4"></i> Address </label> <input type="text" id="address" class="cyber-input" placeholder="Street, House/Building number">
+       </div>
+      </div>
+      <div><label class="form-label"> <i data-lucide="file-text" class="w-4 h-4"></i> Description </label> <textarea id="description" class="cyber-input" rows="4" placeholder="Provide detailed description of the incident..."></textarea>
+      </div>
+     </div>
+    </div><!-- Suspect Information Card -->
+    <div class="cyber-card p-6 md:p-8">
+     <h2 class="font-orbitron text-xl text-red-400 mb-6 flex items-center gap-3"><i data-lucide="user-x" class="w-5 h-5"></i> Suspect Information</h2>
+     <div class="mb-6"><label class="form-label"> <i data-lucide="help-circle" class="w-4 h-4"></i> Any Suspects Identified? </label> <select id="hasSuspect" class="cyber-input cyber-select"> <option value="no">No - No suspects identified</option> <option value="yes">Yes - Suspect information available</option> </select>
+     </div>
+     <div id="suspectDetails" class="hidden section-details border-red-500 text-red-500 space-y-4 mt-6">
+      <h3 class="font-rajdhani text-lg text-red-400 font-semibold">Suspect Details</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="form-label text-red-300">Name &amp; Surname</label> <input type="text" id="suspectName" class="cyber-input" placeholder="Full name if known">
+       </div>
+       <div><label class="form-label text-red-300">Age Range</label> <select id="suspectAge" class="cyber-input cyber-select"> <option>Unknown</option> <option>Under 18</option> <option>18-25</option> <option>26-35</option> <option>36-50</option> <option>51-65</option> <option>65+</option> </select>
+       </div>
+      </div>
+      <div><label class="form-label text-red-300">Physical Description &amp; Additional Info</label> <textarea id="suspectInfo" class="cyber-input" rows="3" placeholder="Height, build, distinguishing features, clothing, vehicle..."></textarea>
+      </div>
+     </div>
+    </div><!-- Victim Information Card -->
+    <div class="cyber-card p-6 md:p-8">
+     <h2 class="font-orbitron text-xl text-emerald-400 mb-6 flex items-center gap-3"><i data-lucide="heart" class="w-5 h-5"></i> Victim Information</h2>
+     <div class="mb-6"><label class="form-label"> <i data-lucide="help-circle" class="w-4 h-4"></i> Any Victims Involved? </label> <select id="hasVictim" class="cyber-input cyber-select"> <option value="no">No - No victims identified</option> <option value="yes">Yes - Victim information available</option> </select>
+     </div>
+     <div id="victimDetails" class="hidden section-details border-emerald-500 text-emerald-500 space-y-4 mt-6">
+      <h3 class="font-rajdhani text-lg text-emerald-400 font-semibold">Victim Details</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="form-label text-emerald-300">Name &amp; Surname</label> <input type="text" id="victimName" class="cyber-input" placeholder="Full name">
+       </div>
+       <div><label class="form-label text-emerald-300">Age Range</label> <select id="victimAge" class="cyber-input cyber-select"> <option>Unknown</option> <option>Under 18</option> <option>18-25</option> <option>26-35</option> <option>36-50</option> <option>51-65</option> <option>65+</option> </select>
+       </div>
+      </div>
+      <div><label class="form-label text-emerald-300">Contact &amp; Additional Info</label> <textarea id="victimInfo" class="cyber-input" rows="3" placeholder="Contact details, injuries, statement summary..."></textarea>
+      </div>
+     </div>
+    </div><!-- Actions & Evidence Card -->
+    <div class="cyber-card p-6 md:p-8">
+     <h2 class="font-orbitron text-xl text-amber-400 mb-6 flex items-center gap-3"><i data-lucide="clipboard-list" class="w-5 h-5"></i> Actions &amp; Evidence</h2>
+     <div class="space-y-6">
+      <div><label class="form-label"> <i data-lucide="check-square" class="w-4 h-4"></i> Actions Taken </label> <textarea id="actions" class="cyber-input" rows="3" placeholder="List all actions taken during investigation..."></textarea>
+      </div>
+      <div><label class="form-label"> <i data-lucide="camera" class="w-4 h-4"></i> Upload Evidence Image </label>
+       <div id="imageDropZone" class="image-preview-container"><input type="file" id="imageUpload" accept="image/*" class="hidden">
+        <div id="uploadPrompt" class="space-y-3">
+         <div class="w-16 h-16 mx-auto rounded-full bg-cyan-500/10 flex items-center justify-center"><i data-lucide="upload-cloud" class="w-8 h-8 text-cyan-400"></i>
+         </div>
+         <p class="text-cyan-400 font-rajdhani">Click or drag image to upload</p>
+         <p class="text-slate-500 text-sm">Supports JPG, PNG, GIF (Max 5MB)</p>
+        </div>
+        <div id="imagePreview" class="hidden"><img id="previewImg" class="max-w-full max-h-64 mx-auto rounded-lg" alt="Evidence preview"> <button type="button" id="removeImage" class="mt-4 text-red-400 hover:text-red-300 font-rajdhani flex items-center gap-2 mx-auto"> <i data-lucide="trash-2" class="w-4 h-4"></i> Remove Image </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Submit Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center"><button type="submit" class="cyber-btn flex items-center justify-center gap-3"> <i data-lucide="file-plus" class="w-5 h-5"></i> Generate Report </button> <button type="button" id="clearBtn" class="cyber-btn cyber-btn-secondary flex items-center justify-center gap-3"> <i data-lucide="refresh-cw" class="w-5 h-5"></i> Clear Form </button>
+    </div>
+   </form><!-- Generated Report Preview -->
+   <div id="receipt" class="mt-10">
+    <div class="header-stripe text-center text-white">
+     <div class="flex items-center justify-center gap-4 mb-2">
+      <svg class="w-12 h-12" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /> <line x1="12" y1="2" x2="12" y2="6" /> <line x1="12" y1="18" x2="12" y2="22" /> <line x1="2" y1="12" x2="6" y2="12" /> <line x1="18" y1="12" x2="22" y2="12" />
+      </svg>
+      <div>
+       <h2 id="receiptCompanyName" class="font-orbitron text-2xl font-bold">NEWERA INVESTIGATIONS</h2>
+       <p class="font-rajdhani text-cyan-100 tracking-wider">OFFICIAL CASE REPORT</p>
+      </div>
+     </div>
+    </div>
+    <div id="receiptContent" class="space-y-6"><!-- Content will be injected here -->
+    </div>
+    <div class="mt-8 pt-6 border-t-2 border-slate-200 text-center">
+     <p class="text-slate-500 text-sm font-rajdhani">This document is confidential and intended for authorized personnel only.</p>
+     <p class="text-slate-400 text-xs mt-2">Generated by NewEra Investigations Case Management System</p>
+    </div>
+    <div class="flex gap-4 justify-center mt-6 no-print"><button id="downloadPdf" class="cyber-btn flex items-center gap-2"> <i data-lucide="download" class="w-5 h-5"></i> Download PDF </button> <button id="printReport" class="cyber-btn cyber-btn-secondary flex items-center gap-2"> <i data-lucide="printer" class="w-5 h-5"></i> Print Report </button>
+    </div>
+   </div>
+  </main><!-- Footer -->
+  <footer class="border-t border-cyan-500/20 mt-10">
+   <div class="max-w-4xl mx-auto px-6 py-8 text-center">
+    <p class="text-slate-500 font-rajdhani">© 2024 NewEra Investigations. All Rights Reserved.</p>
+    <p class="text-slate-600 text-sm mt-2">Secure Case Management System v2.0</p>
+   </div>
+  </footer>
+  <script>
+// Default configuration
+const defaultConfig = {
+  company_name: 'NEWERA INVESTIGATIONS',
+  tagline: 'ADVANCED CASE REPORTING SYSTEM',
+  primary_color: '#0066ff',
+  secondary_color: '#00eaff',
+  background_color: '#0a0f1e',
+  text_color: '#e0f7ff',
+  accent_color: '#22c55e'
+};
+
+let config = { ...defaultConfig };
+let uploadedImageData = null;
+
+// Initialize Element SDK
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (newConfig) => {
+      config = { ...defaultConfig, ...newConfig };
+      updateUI();
+    },
+    mapToCapabilities: (cfg) => ({
+      recolorables: [
+        {
+          get: () => cfg.background_color || defaultConfig.background_color,
+          set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+        },
+        {
+          get: () => cfg.secondary_color || defaultConfig.secondary_color,
+          set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+        },
+        {
+          get: () => cfg.text_color || defaultConfig.text_color,
+          set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+        },
+        {
+          get: () => cfg.primary_color || defaultConfig.primary_color,
+          set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+        },
+        {
+          get: () => cfg.accent_color || defaultConfig.accent_color,
+          set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+        }
+      ],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (cfg) => new Map([
+      ['company_name', cfg.company_name || defaultConfig.company_name],
+      ['tagline', cfg.tagline || defaultConfig.tagline]
+    ])
+  });
+}
+
+function updateUI() {
+  document.getElementById('companyNameDisplay').textContent = config.company_name || defaultConfig.company_name;
+  document.getElementById('taglineDisplay').textContent = config.tagline || defaultConfig.tagline;
+  document.getElementById('receiptCompanyName').textContent = config.company_name || defaultConfig.company_name;
+}
+
+// Generate unique case number
+function generateCaseNumber() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const random = Math.floor(Math.random() * 9000) + 1000;
+  return `NEI-${year}${month}-${random}`;
+}
+
+// Format current date and time
+function formatDateTime() {
+  const now = new Date();
+  return now.toLocaleString('en-ZA', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+}
+
+// Initialize form
+function initForm() {
+  document.getElementById('caseNumber').value = generateCaseNumber();
+  document.getElementById('dateTime').value = formatDateTime();
+}
+
+// Toggle suspect details
+document.getElementById('hasSuspect').addEventListener('change', function() {
+  const details = document.getElementById('suspectDetails');
+  if (this.value === 'yes') {
+    details.classList.remove('hidden');
+  } else {
+    details.classList.add('hidden');
+  }
+});
+
+// Toggle victim details
+document.getElementById('hasVictim').addEventListener('change', function() {
+  const details = document.getElementById('victimDetails');
+  if (this.value === 'yes') {
+    details.classList.remove('hidden');
+  } else {
+    details.classList.add('hidden');
+  }
+});
+
+// Image upload handling
+const imageDropZone = document.getElementById('imageDropZone');
+const imageUpload = document.getElementById('imageUpload');
+const uploadPrompt = document.getElementById('uploadPrompt');
+const imagePreview = document.getElementById('imagePreview');
+const previewImg = document.getElementById('previewImg');
+const removeImageBtn = document.getElementById('removeImage');
+
+imageDropZone.addEventListener('click', () => imageUpload.click());
+
+imageDropZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  imageDropZone.classList.add('border-cyan-400', 'bg-cyan-500/10');
+});
+
+imageDropZone.addEventListener('dragleave', () => {
+  imageDropZone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+});
+
+imageDropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  imageDropZone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    handleImageFile(file);
+  }
+});
+
+imageUpload.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    handleImageFile(file);
+  }
+});
+
+function handleImageFile(file) {
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('Image must be less than 5MB', 'error');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    uploadedImageData = e.target.result;
+    previewImg.src = uploadedImageData;
+    uploadPrompt.classList.add('hidden');
+    imagePreview.classList.remove('hidden');
+    imageDropZone.classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+}
+
+removeImageBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  uploadedImageData = null;
+  imageUpload.value = '';
+  uploadPrompt.classList.remove('hidden');
+  imagePreview.classList.add('hidden');
+  imageDropZone.classList.remove('has-image');
+});
+
+// Toast notification
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg font-rajdhani font-semibold z-50 transition-all duration-300 transform translate-x-full ${
+    type === 'error' ? 'bg-red-500 text-white' : 'bg-emerald-500 text-white'
+  }`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  setTimeout(() => toast.classList.remove('translate-x-full'), 100);
+  setTimeout(() => {
+    toast.classList.add('translate-x-full');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// Form submission
+document.getElementById('caseForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const data = {
+    caseNumber: document.getElementById('caseNumber').value,
+    dateTime: document.getElementById('dateTime').value,
+    authority: document.getElementById('authority').value,
+    initials: document.getElementById('initials').value,
+    caseType: document.getElementById('caseType').value,
+    location: document.getElementById('location').value,
+    address: document.getElementById('address').value,
+    description: document.getElementById('description').value,
+    actions: document.getElementById('actions').value,
+    hasSuspect: document.getElementById('hasSuspect').value === 'yes',
+    suspectName: document.getElementById('suspectName').value,
+    suspectAge: document.getElementById('suspectAge').value,
+    suspectInfo: document.getElementById('suspectInfo').value,
+    hasVictim: document.getElementById('hasVictim').value === 'yes',
+    victimName: document.getElementById('victimName').value,
+    victimAge: document.getElementById('victimAge').value,
+    victimInfo: document.getElementById('victimInfo').value
+  };
+  
+  generateReceipt(data);
+  showToast('Report generated successfully!');
+});
+
+// Generate receipt/report
+function generateReceipt(data) {
+  const receiptContent = document.getElementById('receiptContent');
+  
+  let html = `
+    <div class="grid grid-cols-2 gap-4 p-4 bg-slate-50 rounded-lg">
+      <div>
+        <span class="text-slate-500 text-sm">Case Number</span>
+        <p class="font-bold text-slate-800">${data.caseNumber}</p>
+      </div>
+      <div>
+        <span class="text-slate-500 text-sm">Date & Time</span>
+        <p class="font-bold text-slate-800">${data.dateTime}</p>
+      </div>
+      <div>
+        <span class="text-slate-500 text-sm">Report Authority</span>
+        <p class="font-bold text-slate-800">${data.authority}</p>
+      </div>
+      <div>
+        <span class="text-slate-500 text-sm">Reporting Officer</span>
+        <p class="font-bold text-slate-800">${data.initials || 'N/A'}</p>
+      </div>
+    </div>
+    
+    <div class="border-l-4 border-blue-500 pl-4">
+      <h3 class="font-orbitron text-blue-600 font-bold mb-2">CASE DETAILS</h3>
+      <div class="space-y-2">
+        <p><span class="text-slate-500">Type:</span> <strong>${data.caseType}</strong></p>
+        <p><span class="text-slate-500">Location:</span> ${data.location || 'N/A'}</p>
+        <p><span class="text-slate-500">Address:</span> ${data.address || 'N/A'}</p>
+      </div>
+    </div>
+    
+    ${data.description ? `
+    <div class="border-l-4 border-slate-400 pl-4">
+      <h3 class="font-orbitron text-slate-600 font-bold mb-2">DESCRIPTION</h3>
+      <p class="text-slate-700">${data.description}</p>
+    </div>
+    ` : ''}
+  `;
+  
+  if (data.hasSuspect) {
+    html += `
+      <div class="border-l-4 border-red-500 pl-4">
+        <h3 class="font-orbitron text-red-600 font-bold mb-2">SUSPECT INFORMATION</h3>
+        <div class="space-y-2">
+          <p><span class="text-slate-500">Name:</span> ${data.suspectName || 'Unknown'}</p>
+          <p><span class="text-slate-500">Age Range:</span> ${data.suspectAge}</p>
+          ${data.suspectInfo ? `<p><span class="text-slate-500">Additional Info:</span> ${data.suspectInfo}</p>` : ''}
+        </div>
+      </div>
+    `;
+  }
+  
+  if (data.hasVictim) {
+    html += `
+      <div class="border-l-4 border-emerald-500 pl-4">
+        <h3 class="font-orbitron text-emerald-600 font-bold mb-2">VICTIM INFORMATION</h3>
+        <div class="space-y-2">
+          <p><span class="text-slate-500">Name:</span> ${data.victimName || 'Unknown'}</p>
+          <p><span class="text-slate-500">Age Range:</span> ${data.victimAge}</p>
+          ${data.victimInfo ? `<p><span class="text-slate-500">Additional Info:</span> ${data.victimInfo}</p>` : ''}
+        </div>
+      </div>
+    `;
+  }
+  
+  if (data.actions) {
+    html += `
+      <div class="border-l-4 border-amber-500 pl-4">
+        <h3 class="font-orbitron text-amber-600 font-bold mb-2">ACTIONS TAKEN</h3>
+        <p class="text-slate-700">${data.actions}</p>
+      </div>
+    `;
+  }
+  
+  if (uploadedImageData) {
+    html += `
+      <div class="border-l-4 border-purple-500 pl-4">
+        <h3 class="font-orbitron text-purple-600 font-bold mb-2">EVIDENCE IMAGE</h3>
+        <img src="${uploadedImageData}" class="max-w-full max-h-64 rounded-lg border" alt="Evidence">
+      </div>
+    `;
+  }
+  
+  receiptContent.innerHTML = html;
+  document.getElementById('receipt').style.display = 'block';
+  document.getElementById('receipt').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Clear form
+document.getElementById('clearBtn').addEventListener('click', function() {
+  document.getElementById('caseForm').reset();
+  document.getElementById('suspectDetails').classList.add('hidden');
+  document.getElementById('victimDetails').classList.add('hidden');
+  document.getElementById('receipt').style.display = 'none';
+  
+  // Reset image upload
+  uploadedImageData = null;
+  imageUpload.value = '';
+  uploadPrompt.classList.remove('hidden');
+  imagePreview.classList.add('hidden');
+  imageDropZone.classList.remove('has-image');
+  
+  initForm();
+  showToast('Form cleared');
+});
+
+// Download PDF
+document.getElementById('downloadPdf').addEventListener('click', function() {
+  const element = document.getElementById('receipt');
+  const buttons = element.querySelectorAll('.no-print');
+  buttons.forEach(btn => btn.style.display = 'none');
+  
+  const opt = {
+    margin: 10,
+    filename: `Case_Report_${document.getElementById('caseNumber').value}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  
+  html2pdf().set(opt).from(element).save().then(() => {
+    buttons.forEach(btn => btn.style.display = '');
+    showToast('PDF downloaded successfully!');
+  });
+});
+
+// Print report
+document.getElementById('printReport').addEventListener('click', function() {
+  window.print();
+});
+
+// Initialize on load
+initForm();
+lucide.createIcons();
+updateUI();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d99794502cf3517',t:'MTc3MzA1Mjk1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
